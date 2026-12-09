@@ -1,0 +1,71 @@
+name: WattWay CI
+
+on:
+  push:
+    branches:
+      - main
+      - feature/route-planner
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Flutter and backend checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
+
+      - name: Show Flutter and Dart versions
+        run: |
+          flutter --version
+          dart --version
+
+      - name: Install Flutter dependencies
+        run: flutter pub get
+
+      - name: Analyze Flutter
+        run: flutter analyze --no-pub --no-fatal-infos --fatal-warnings
+
+      - name: Test Flutter
+        run: flutter test --no-pub
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: dart pub get
+
+      - name: Analyze backend
+        working-directory: backend
+        run: dart analyze
+
+      - name: Test backend
+        working-directory: backend
+        run: dart test
+
+      - name: Build Flutter Web release
+        run: >-
+          flutter build web --release --no-pub
+          --dart-define=WATTWAY_BACKEND_BASE_URL=http://127.0.0.1:8080
+
+      - name: Upload Web release artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: wattway-web-release
+          path: build/web/
+          if-no-files-found: error
+          retention-days: 14
