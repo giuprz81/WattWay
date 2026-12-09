@@ -1,7 +1,18 @@
 import 'package:flutter/material.dart';
 
-import 'app/app.dart';
+import 'presentation/app.dart';
+import 'app/app_dependencies.dart';
 
 void main() {
-  runApp(const WattWayApp());
+  final dependencies = AppDependencies.createDefault();
+  runApp(
+    WattWayApp(
+      loadVehicleProfile: dependencies.loadVehicleProfile,
+      saveVehicleProfile: dependencies.saveVehicleProfile,
+      planRoutes: dependencies.planRoutes,
+      getCurrentLocation: dependencies.getCurrentLocation,
+      searchEmergencyChargingStations:
+          dependencies.searchEmergencyChargingStations,
+    ),
+  );
 }
