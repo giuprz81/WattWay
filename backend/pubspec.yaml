@@ -1,0 +1,14 @@
+name: wattway_routes_backend
+description: Backend HTTP independiente para la planificación de rutas de WattWay.
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: '>=3.13.3 <4.0.0'
+
+dependencies:
+  http: ^1.6.0
+  shelf: ^1.4.3
+
+dev_dependencies:
+  test: ^1.33.0
