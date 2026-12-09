@@ -249,6 +249,160 @@ void main() {
     expect(station.attributeEvidence.single.connectorId, connector.id);
   });
 
+  test('retains coordinate evidence linked to an owned source and date', () {
+    final coordinate = GeoCoordinate(latitude: -0.2, longitude: -78.5);
+    final verifiedSource = source(
+      status: StationVerificationStatus.verified,
+      lastVerifiedAt: importedAt,
+    );
+    final evidence = StationAttributeEvidence(
+      attribute: StationAttribute.coordinates,
+      sourceRecord: verifiedSource,
+      verificationStatus: StationVerificationStatus.verified,
+      verifiedAt: importedAt,
+      coordinateValue: coordinate,
+    );
+    final station = ChargingStation(
+      id: 'coordinate-evidence',
+      countryCode: 'EC',
+      sources: [verifiedSource],
+      coordinates: coordinate,
+      attributeEvidence: [evidence],
+    );
+
+    expect(
+      station.attributeEvidence.single.attribute,
+      StationAttribute.coordinates,
+    );
+    expect(station.attributeEvidence.single.sourceRecord, same(verifiedSource));
+    expect(station.attributeEvidence.single.verifiedAt, importedAt);
+  });
+
+  test('requires coordinate evidence date and actual station coordinates', () {
+    final ownedSource = source();
+    expect(
+      () => StationAttributeEvidence(
+        attribute: StationAttribute.coordinates,
+        sourceRecord: ownedSource,
+        verificationStatus: StationVerificationStatus.verified,
+        coordinateValue: GeoCoordinate(latitude: -0.2, longitude: -78.5),
+      ),
+      throwsArgumentError,
+    );
+
+    expect(
+      () => StationAttributeEvidence(
+        attribute: StationAttribute.coordinates,
+        sourceRecord: ownedSource,
+        verificationStatus: StationVerificationStatus.verified,
+        verifiedAt: importedAt,
+      ),
+      throwsArgumentError,
+    );
+
+    expect(
+      () => StationAttributeEvidence(
+        attribute: StationAttribute.access,
+        sourceRecord: ownedSource,
+        verificationStatus: StationVerificationStatus.verified,
+        coordinateValue: GeoCoordinate(latitude: -0.2, longitude: -78.5),
+      ),
+      throwsArgumentError,
+    );
+
+    final evidence = StationAttributeEvidence(
+      attribute: StationAttribute.coordinates,
+      sourceRecord: ownedSource,
+      verificationStatus: StationVerificationStatus.unverified,
+      verifiedAt: importedAt,
+      coordinateValue: GeoCoordinate(latitude: -0.2, longitude: -78.5),
+    );
+    expect(
+      () => ChargingStation(
+        id: 'coordinate-evidence-without-coordinate',
+        countryCode: 'EC',
+        sources: [ownedSource],
+        attributeEvidence: [evidence],
+      ),
+      throwsArgumentError,
+    );
+  });
+
+  test('all coordinate evidence must match the station coordinate exactly', () {
+    final ownedSource = source();
+    final stationCoordinate = GeoCoordinate(latitude: -0.2, longitude: -78.5);
+    final matchingEvidence = [
+      for (final status in [
+        StationVerificationStatus.verified,
+        StationVerificationStatus.stale,
+        StationVerificationStatus.disputed,
+        StationVerificationStatus.unverified,
+      ])
+        StationAttributeEvidence(
+          attribute: StationAttribute.coordinates,
+          sourceRecord: ownedSource,
+          verificationStatus: status,
+          verifiedAt: importedAt,
+          coordinateValue: stationCoordinate,
+        ),
+    ];
+
+    final station = ChargingStation(
+      id: 'multiple-matching-coordinate-evidence',
+      countryCode: 'EC',
+      sources: [ownedSource],
+      coordinates: stationCoordinate,
+      attributeEvidence: matchingEvidence,
+    );
+    expect(station.attributeEvidence, hasLength(4));
+
+    final contradictoryEvidence = StationAttributeEvidence(
+      attribute: StationAttribute.coordinates,
+      sourceRecord: ownedSource,
+      verificationStatus: StationVerificationStatus.verified,
+      verifiedAt: importedAt,
+      coordinateValue: GeoCoordinate(latitude: -0.21, longitude: -78.5),
+    );
+    expect(
+      () => ChargingStation(
+        id: 'contradictory-coordinate-evidence',
+        countryCode: 'EC',
+        sources: [ownedSource],
+        coordinates: stationCoordinate,
+        attributeEvidence: [matchingEvidence.first, contradictoryEvidence],
+      ),
+      throwsArgumentError,
+    );
+  });
+
+  test('infrastructure evidence remains distinct from coordinate evidence', () {
+    final ownedSource = source();
+    final evidence = StationAttributeEvidence(
+      attribute: StationAttribute.infrastructure,
+      sourceRecord: ownedSource,
+      verificationStatus: StationVerificationStatus.verified,
+      verifiedAt: importedAt,
+    );
+    final station = ChargingStation(
+      id: 'infrastructure-is-not-coordinate-evidence',
+      countryCode: 'EC',
+      sources: [ownedSource],
+      coordinates: GeoCoordinate(latitude: -0.2, longitude: -78.5),
+      attributeEvidence: [evidence],
+    );
+
+    expect(
+      station.attributeEvidence.single.attribute,
+      StationAttribute.infrastructure,
+    );
+    expect(
+      station.attributeEvidence.any(
+        (item) => item.attribute == StationAttribute.coordinates,
+      ),
+      isFalse,
+    );
+  });
+
   test(
     'rejects evidence that references a source not owned by the station',
     () {
@@ -332,6 +486,21 @@ void main() {
         countryCode: 'EC',
         sources: [source()],
         connectorSummaries: [first, duplicate],
+      ),
+      throwsArgumentError,
+    );
+  });
+
+  test('rejects duplicate charging point IDs within one station', () {
+    expect(
+      () => ChargingStation(
+        id: 'duplicate-points',
+        countryCode: 'EC',
+        sources: [source()],
+        chargingPoints: [
+          ChargingPoint(id: 'point-1'),
+          ChargingPoint(id: 'point-1'),
+        ],
       ),
       throwsArgumentError,
     );

@@ -1,5 +1,6 @@
-import 'charging_station_json_utils.dart';
+import '../../domain/entities/geo_coordinate.dart';
 import 'charging_station_data_format_exception.dart';
+import 'charging_station_json_utils.dart';
 
 class ChargingStationModel {
   const ChargingStationModel({
@@ -359,6 +360,9 @@ class ChargingPointModel {
   });
 
   final String id;
+
+  /// Opaque point identifier carried from the source, not a catalog
+  /// `StationSourceRecord.id` reference.
   final String? sourceId;
   final List<StationConnectorModel>? connectors;
   final String? availability;
@@ -523,6 +527,7 @@ class StationAttributeEvidenceModel {
     this.verificationStatus,
     this.connectorId,
     this.verifiedAt,
+    this.coordinateValue,
   });
 
   final String attribute;
@@ -531,12 +536,18 @@ class StationAttributeEvidenceModel {
   final String? verificationStatus;
   final DateTime? verifiedAt;
 
+  /// Exact pair serialized in GeoJSON order: [longitude, latitude].
+  final GeoCoordinate? coordinateValue;
+
   Map<String, Object?> toJson() => {
     'attribute': attribute,
     'sourceId': sourceId,
     'connectorId': connectorId,
     'verificationStatus': verificationStatus,
     'verifiedAt': verifiedAt?.toIso8601String(),
+    'coordinateValue': coordinateValue == null
+        ? null
+        : [coordinateValue!.longitude, coordinateValue!.latitude],
   };
 
   factory StationAttributeEvidenceModel.fromJson(
@@ -554,6 +565,53 @@ class StationAttributeEvidenceModel {
         context,
       ),
       verifiedAt: optionalJsonDate(values, 'verifiedAt', context),
+      coordinateValue: _optionalGeoCoordinate(
+        values,
+        'coordinateValue',
+        context,
+      ),
+    );
+  }
+}
+
+GeoCoordinate? _optionalGeoCoordinate(
+  Map<String, Object?> values,
+  String key,
+  String context,
+) {
+  final value = values[key];
+  if (value == null) return null;
+  final fieldPath = '$context.$key';
+  if (value is! List || value.length != 2) {
+    throw ChargingStationDataFormatException(
+      errorType: ChargingStationDataErrorType.invalidField,
+      fieldPath: fieldPath,
+      message: '$fieldPath must be [longitude, latitude] or null.',
+    );
+  }
+
+  double coordinateNumber(Object? coordinate, String coordinatePath) {
+    if (coordinate is! num || !coordinate.toDouble().isFinite) {
+      throw ChargingStationDataFormatException(
+        errorType: ChargingStationDataErrorType.invalidField,
+        fieldPath: coordinatePath,
+        message: '$coordinatePath must be a finite number.',
+      );
+    }
+    return coordinate.toDouble();
+  }
+
+  final longitude = coordinateNumber(value[0], '$fieldPath[0]');
+  final latitude = coordinateNumber(value[1], '$fieldPath[1]');
+  try {
+    return GeoCoordinate(latitude: latitude, longitude: longitude);
+  } on ArgumentError catch (error, stackTrace) {
+    throw ChargingStationDataFormatException(
+      errorType: ChargingStationDataErrorType.invalidField,
+      fieldPath: fieldPath,
+      message: '$fieldPath contains coordinates outside WGS84 limits.',
+      cause: error,
+      causeStackTrace: stackTrace,
     );
   }
 }
@@ -669,12 +727,22 @@ void _validateStationReferences({
       '$context.properties.connectorSummaries[$index]',
     );
   }
+  final pointIds = <String>{};
   for (
     var pointIndex = 0;
     pointIndex < (chargingPoints?.length ?? 0);
     pointIndex++
   ) {
-    final connectors = chargingPoints![pointIndex].connectors ?? const [];
+    final point = chargingPoints![pointIndex];
+    if (!pointIds.add(point.id)) {
+      throw ChargingStationDataFormatException(
+        errorType: ChargingStationDataErrorType.duplicateId,
+        fieldPath: '$context.properties.chargingPoints[$pointIndex].id',
+        featureId: stationId,
+        message: 'Duplicate charging point ID "${point.id}" within station.',
+      );
+    }
+    final connectors = point.connectors ?? const [];
     for (
       var connectorIndex = 0;
       connectorIndex < connectors.length;
@@ -711,7 +779,7 @@ void _validateStationReferences({
   }
 
   const connectorAttributes = {'connectorType', 'connectorPower'};
-  const stationAttributes = {'infrastructure', 'access'};
+  const stationAttributes = {'coordinates', 'infrastructure', 'access'};
   for (var index = 0; index < attributeEvidence.length; index++) {
     final evidence = attributeEvidence[index];
     final path = '$context.properties.attributeEvidence[$index]';
@@ -761,6 +829,42 @@ void _validateStationReferences({
         fieldPath: '$path.attribute',
         featureId: stationId,
         message: 'Infrastructure evidence requires a resolved station value.',
+      );
+    }
+    if (evidence.attribute == 'coordinates' &&
+        evidence.verificationStatus == null) {
+      throw ChargingStationDataFormatException(
+        errorType: ChargingStationDataErrorType.invalidField,
+        fieldPath: '$path.verificationStatus',
+        featureId: stationId,
+        message:
+            'Coordinate evidence requires an explicit verification status.',
+      );
+    }
+    if (evidence.attribute == 'coordinates' && evidence.verifiedAt == null) {
+      throw ChargingStationDataFormatException(
+        errorType: ChargingStationDataErrorType.invalidField,
+        fieldPath: '$path.verifiedAt',
+        featureId: stationId,
+        message: 'Coordinate evidence requires a verification date.',
+      );
+    }
+    if (evidence.attribute == 'coordinates' &&
+        evidence.coordinateValue == null) {
+      throw ChargingStationDataFormatException(
+        errorType: ChargingStationDataErrorType.invalidField,
+        fieldPath: '$path.coordinateValue',
+        featureId: stationId,
+        message: 'Coordinate evidence requires an exact coordinate value.',
+      );
+    }
+    if (evidence.attribute != 'coordinates' &&
+        evidence.coordinateValue != null) {
+      throw ChargingStationDataFormatException(
+        errorType: ChargingStationDataErrorType.invalidField,
+        fieldPath: '$path.coordinateValue',
+        featureId: stationId,
+        message: 'Only coordinate evidence may contain coordinateValue.',
       );
     }
     if (evidence.attribute == 'access' && accessType == 'unknown') {

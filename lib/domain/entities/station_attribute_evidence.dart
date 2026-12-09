@@ -1,8 +1,10 @@
+import 'geo_coordinate.dart';
 import 'station_connector.dart';
 import 'station_source_record.dart';
 
 /// Station attributes whose values can affect emergency search decisions.
 enum StationAttribute {
+  coordinates,
   infrastructure,
   access,
   connectorType,
@@ -21,9 +23,17 @@ class StationAttributeEvidence {
     required this.sourceRecord,
     required this.verificationStatus,
     this.verifiedAt,
+    this.coordinateValue,
     String? connectorId,
     StationConnector? connector,
   }) : connectorId = connectorId ?? connector?.id {
+    final isCoordinateAttribute = attribute == StationAttribute.coordinates;
+    if (isCoordinateAttribute != (coordinateValue != null)) {
+      throw ArgumentError(
+        'Coordinate attributes require a coordinate value, and other '
+        'attributes must not have one.',
+      );
+    }
     final isConnectorAttribute =
         attribute == StationAttribute.connectorType ||
         attribute == StationAttribute.connectorPower;
@@ -62,15 +72,21 @@ class StationAttributeEvidence {
         'reported power.',
       );
     }
+    if (attribute == StationAttribute.coordinates && verifiedAt == null) {
+      throw ArgumentError('Coordinate evidence requires verifiedAt.');
+    }
   }
 
   final StationAttribute attribute;
   final StationSourceRecord sourceRecord;
   final StationVerificationStatus verificationStatus;
 
-  /// Attribute-level review date; nullable so incomplete imported evidence can
-  /// be represented and rejected safely by the policy.
+  /// Attribute-level review date. Required for coordinate evidence; nullable
+  /// for other attributes so incomplete imported evidence can be represented.
   final DateTime? verifiedAt;
+
+  /// Exact coordinate pair supported by coordinate evidence; null otherwise.
+  final GeoCoordinate? coordinateValue;
 
   /// Required for connector type and power; null for station-level attributes.
   ///

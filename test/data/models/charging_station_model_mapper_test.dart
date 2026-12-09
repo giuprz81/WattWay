@@ -41,6 +41,7 @@ void main() {
 
     expect(point, isA<ChargingPoint>());
     expect(point.id, 'physical-point-fixture');
+    expect(point.sourceId, 'source-point-fixture');
     expect(point.connectors![0].type, ConnectorType.type2);
     expect(point.connectors![0].id, isNull);
     expect(point.connectors![0].maxPowerKw, 22);
@@ -428,12 +429,34 @@ void main() {
         ],
       ),
     ]);
+    final coordinateEvidenceWithoutSource = chargingStationCatalog([
+      chargingStationFeature(
+        id: 'coordinate-evidence-without-source',
+        sources: [
+          {
+            'id': 'actual-source',
+            'sourceName': 'Fixture source',
+            'importedAt': '2026-08-10T11:00:00Z',
+          },
+        ],
+        attributeEvidence: [
+          {
+            'attribute': 'coordinates',
+            'sourceId': 'missing-source',
+            'verificationStatus': 'verified',
+            'verifiedAt': '2026-08-10T12:00:00Z',
+            'coordinateValue': [-78.5, -0.2],
+          },
+        ],
+      ),
+    ]);
 
     for (final source in [
       sourceReference,
       connectorReference,
       observationWithoutSource,
       observationWithUnknownConnector,
+      coordinateEvidenceWithoutSource,
     ]) {
       expect(
         () => ChargingStationCatalogModel.decode(source),
@@ -441,6 +464,174 @@ void main() {
       );
     }
   });
+
+  test(
+    'maps coordinate evidence to its source without conflating infrastructure',
+    () {
+      final catalog = ChargingStationCatalogModel.decode(
+        chargingStationCatalog([
+          chargingStationFeature(
+            id: 'coordinate-evidence-fixture',
+            sources: [
+              {
+                'id': 'coordinate-source',
+                'sourceName': 'Coordinate source',
+                'importedAt': '2026-08-10T11:00:00Z',
+              },
+            ],
+            attributeEvidence: [
+              {
+                'attribute': 'coordinates',
+                'sourceId': 'coordinate-source',
+                'verificationStatus': 'verified',
+                'verifiedAt': '2026-08-10T12:00:00Z',
+                'coordinateValue': [-78.5, -0.2],
+              },
+            ],
+          ),
+        ]),
+      );
+
+      final station = mapper.toDomain(catalog.features.single);
+      final evidence = station.attributeEvidence.single;
+
+      expect(evidence.attribute.name, 'coordinates');
+      expect(evidence.sourceRecord, same(station.sources.single));
+      expect(evidence.verificationStatus.name, 'verified');
+      expect(evidence.verifiedAt, DateTime.utc(2026, 8, 10, 12));
+      expect(evidence.coordinateValue, station.coordinates);
+    },
+  );
+
+  test('requires coordinate evidence to provide status and date', () {
+    final baseSource = [
+      {
+        'id': 'coordinate-source',
+        'sourceName': 'Coordinate source',
+        'importedAt': '2026-08-10T11:00:00Z',
+      },
+    ];
+    final withoutStatus = chargingStationCatalog([
+      chargingStationFeature(
+        id: 'coordinate-evidence-without-status',
+        sources: baseSource,
+        attributeEvidence: [
+          {
+            'attribute': 'coordinates',
+            'sourceId': 'coordinate-source',
+            'verifiedAt': '2026-08-10T12:00:00Z',
+            'coordinateValue': [-78.5, -0.2],
+          },
+        ],
+      ),
+    ]);
+    final withoutDate = chargingStationCatalog([
+      chargingStationFeature(
+        id: 'coordinate-evidence-without-date',
+        sources: baseSource,
+        attributeEvidence: [
+          {
+            'attribute': 'coordinates',
+            'sourceId': 'coordinate-source',
+            'verificationStatus': 'verified',
+            'coordinateValue': [-78.5, -0.2],
+          },
+        ],
+      ),
+    ]);
+
+    for (final source in [withoutStatus, withoutDate]) {
+      expect(
+        () => ChargingStationCatalogModel.decode(source),
+        throwsA(isA<ChargingStationDataFormatException>()),
+      );
+    }
+  });
+
+  test(
+    'binds coordinate evidence to geometry and rejects irrelevant values',
+    () {
+      final sourceRecords = [
+        {
+          'id': 'coordinate-source',
+          'sourceName': 'Coordinate source',
+          'importedAt': '2026-08-10T11:00:00Z',
+        },
+      ];
+      final mismatchedGeometry = ChargingStationCatalogModel.decode(
+        chargingStationCatalog([
+          chargingStationFeature(
+            id: 'coordinate-evidence-mismatch',
+            sources: sourceRecords,
+            attributeEvidence: [
+              {
+                'attribute': 'coordinates',
+                'sourceId': 'coordinate-source',
+                'verificationStatus': 'verified',
+                'verifiedAt': '2026-08-10T12:00:00Z',
+                'coordinateValue': [-78.5001, -0.2],
+              },
+            ],
+          ),
+        ]),
+      );
+      final coordinateEvidenceWithoutValue = chargingStationCatalog([
+        chargingStationFeature(
+          id: 'coordinate-evidence-without-value',
+          sources: sourceRecords,
+          attributeEvidence: [
+            {
+              'attribute': 'coordinates',
+              'sourceId': 'coordinate-source',
+              'verificationStatus': 'verified',
+              'verifiedAt': '2026-08-10T12:00:00Z',
+            },
+          ],
+        ),
+      ]);
+      final connectorEvidenceWithCoordinates = chargingStationCatalog([
+        chargingStationFeature(
+          id: 'connector-evidence-with-coordinate-value',
+          sources: sourceRecords,
+          connectorSummaries: [
+            {'id': 'connector-one', 'type': 'type2'},
+          ],
+          attributeEvidence: [
+            {
+              'attribute': 'connectorType',
+              'sourceId': 'coordinate-source',
+              'connectorId': 'connector-one',
+              'verificationStatus': 'verified',
+              'verifiedAt': '2026-08-10T12:00:00Z',
+              'coordinateValue': [-78.5, -0.2],
+            },
+          ],
+        ),
+      ]);
+
+      expect(
+        () => mapper.toDomain(mismatchedGeometry.features.single),
+        throwsA(
+          isA<ChargingStationDataFormatException>().having(
+            (error) => error.fieldPath,
+            'fieldPath',
+            'features.properties.attributeEvidence[0].coordinateValue',
+          ),
+        ),
+      );
+      expect(
+        () =>
+            ChargingStationCatalogModel.decode(coordinateEvidenceWithoutValue),
+        throwsA(isA<ChargingStationDataFormatException>()),
+      );
+      expect(
+        () => ChargingStationCatalogModel.decode(
+          connectorEvidenceWithCoordinates,
+        ),
+        throwsA(isA<ChargingStationDataFormatException>()),
+      );
+    },
+  );
 
   test('rejects malformed evidence and observation dates or states', () {
     final malformedEvidence = chargingStationCatalog([
@@ -549,7 +740,7 @@ void main() {
     );
   });
 
-  test('rejects repeated source and connector IDs with field diagnostics', () {
+  test('rejects repeated source, connector and charging point IDs', () {
     final duplicateSources = chargingStationFeature(
       id: 'duplicate-source-id',
       sources: [
@@ -577,8 +768,19 @@ void main() {
         },
       ],
     );
+    final duplicatePoints = chargingStationFeature(
+      id: 'duplicate-point-id',
+      chargingPoints: [
+        {'id': 'same-point'},
+        {'id': 'same-point'},
+      ],
+    );
 
-    for (final feature in [duplicateSources, duplicateConnectors]) {
+    for (final feature in [
+      duplicateSources,
+      duplicateConnectors,
+      duplicatePoints,
+    ]) {
       expect(
         () => ChargingStationCatalogModel.decode(
           chargingStationCatalog([feature]),

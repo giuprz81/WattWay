@@ -92,6 +92,13 @@ void main() {
           ],
           attributeEvidence: [
             {
+              'attribute': 'coordinates',
+              'sourceId': 'operator-source',
+              'verificationStatus': 'verified',
+              'verifiedAt': '2026-08-10T12:15:00Z',
+              'coordinateValue': [-78.5, -0.2],
+            },
+            {
               'attribute': 'connectorPower',
               'sourceId': 'operator-source',
               'connectorId': 'connector-one',
@@ -119,8 +126,18 @@ void main() {
       station.chargingPoints!.single.connectors!.single.id,
       'connector-one',
     );
-    expect(station.attributeEvidence.single.sourceId, 'operator-source');
-    expect(station.attributeEvidence.single.connectorId, 'connector-one');
+    final coordinateEvidence = station.attributeEvidence.singleWhere(
+      (evidence) => evidence.attribute == 'coordinates',
+    );
+    final connectorEvidence = station.attributeEvidence.singleWhere(
+      (evidence) => evidence.attribute == 'connectorPower',
+    );
+    expect(coordinateEvidence.sourceId, 'operator-source');
+    expect(coordinateEvidence.verifiedAt, DateTime.utc(2026, 8, 10, 12, 15));
+    expect(coordinateEvidence.coordinateValue?.longitude, -78.5);
+    expect(coordinateEvidence.coordinateValue?.latitude, -0.2);
+    expect(connectorEvidence.sourceId, 'operator-source');
+    expect(connectorEvidence.connectorId, 'connector-one');
     expect(station.availabilityObservations.single.sourceId, 'operator-source');
     expect(
       station.availabilityObservations.single.connectorId,

@@ -134,6 +134,15 @@ class ChargingStation {
   final List<StationAttributeEvidence> attributeEvidence;
 
   void _validateAttributeEvidence() {
+    final chargingPointIds = <String>{};
+    for (final point in chargingPoints ?? const <ChargingPoint>[]) {
+      if (!chargingPointIds.add(point.id)) {
+        throw ArgumentError(
+          'Charging point IDs must be unique within a station.',
+        );
+      }
+    }
+
     final stationConnectors = <StationConnector>[
       ...?connectorSummaries,
       for (final point in chargingPoints ?? <ChargingPoint>[])
@@ -159,6 +168,12 @@ class ChargingStation {
       if (connectorId != null && !connectorsById.containsKey(connectorId)) {
         throw ArgumentError(
           'Connector evidence must reference an ID owned by the station.',
+        );
+      }
+      if (evidence.attribute == StationAttribute.coordinates &&
+          evidence.coordinateValue != coordinates) {
+        throw ArgumentError(
+          'Coordinate evidence must match the station coordinates exactly.',
         );
       }
       final connector = connectorId == null

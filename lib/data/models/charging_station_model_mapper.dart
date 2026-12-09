@@ -18,6 +18,21 @@ class ChargingStationModelMapper {
   ChargingStation toDomain(ChargingStationModel model) {
     try {
       final infrastructureVerification = _infrastructureVerification(model);
+      final coordinates = _coordinate(model);
+      for (var index = 0; index < model.attributeEvidence.length; index++) {
+        final evidence = model.attributeEvidence[index];
+        if (evidence.attribute == 'coordinates' &&
+            evidence.coordinateValue != coordinates) {
+          throw ChargingStationDataFormatException(
+            errorType: ChargingStationDataErrorType.invalidField,
+            fieldPath:
+                'features.properties.attributeEvidence[$index].coordinateValue',
+            featureId: model.id,
+            message:
+                'Coordinate evidence must match the feature geometry exactly.',
+          );
+        }
+      }
       final sourcesById = <String, StationSourceRecord>{};
       final sources = <StationSourceRecord>[];
       for (final sourceModel in model.sources) {
@@ -91,7 +106,7 @@ class ChargingStationModelMapper {
         city: model.city,
         province: model.province,
         countryCode: model.countryCode,
-        coordinates: _coordinate(model),
+        coordinates: coordinates,
         openingHours: model.openingHours,
         accessConditions: model.accessConditions,
         additionalDetails: model.additionalDetails,
@@ -289,6 +304,7 @@ class ChargingStationModelMapper {
         fieldPath: 'features.properties.attributeEvidence.verificationStatus',
       ),
       verifiedAt: model.verifiedAt,
+      coordinateValue: model.coordinateValue,
       connectorId: model.connectorId,
     );
   }

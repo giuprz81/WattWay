@@ -18,6 +18,9 @@ class ChargingPoint {
   }
 
   final String id;
+
+  /// Opaque point identifier carried from the source. It is not currently
+  /// linked to a `StationSourceRecord.id` in the catalog model.
   final String? sourceId;
 
   /// Null means the source did not report connector details; empty means it
