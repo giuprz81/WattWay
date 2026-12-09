@@ -571,8 +571,9 @@ class _RouteOptionCard extends StatelessWidget {
             ),
             _MetricRow(
               label: 'Batería estimada al llegar',
-              value:
-                  '${_formatNumber(energy.estimatedArrivalBatteryPercent)} %',
+              value: energy.hasEnoughEnergyToReach
+                  ? '${_formatNumber(energy.estimatedArrivalBatteryPercent)} %'
+                  : 'No alcanzaría el destino',
             ),
             _MetricRow(label: 'Reserva mínima', value: '$reservePercent %'),
             const SizedBox(height: 10),
@@ -597,11 +598,25 @@ class _MetricRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        children: [
-          Expanded(child: Text(label)),
-          Text(value, style: const TextStyle(fontWeight: FontWeight.w700)),
-        ],
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          return Row(
+            children: [
+              Expanded(child: Text(label)),
+              const SizedBox(width: 8),
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: constraints.maxWidth * 0.55,
+                ),
+                child: Text(
+                  value,
+                  textAlign: TextAlign.end,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -625,7 +640,8 @@ class _RouteFeasibilityMessage extends StatelessWidget {
         foreground: colors.onErrorContainer,
         icon: Icons.warning_amber_rounded,
         message:
-            'Energía insuficiente: faltarían aproximadamente '
+            'Para completar la ruta conservando la reserva mínima de '
+            '$reservePercent %, faltarían aproximadamente '
             '${_formatNumber(energy.energyDeficitKwh)} kWh. Esta ruta no es viable.',
       );
     }

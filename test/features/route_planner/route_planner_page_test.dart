@@ -44,6 +44,12 @@ void main() {
   testWidgets('muestra una ruta recibida y advierte energía insuficiente', (
     tester,
   ) async {
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    tester.view
+      ..physicalSize = const Size(360, 1000)
+      ..devicePixelRatio = 1;
+
     final repository = _OneRouteRepository();
 
     await tester.pumpWidget(
@@ -74,7 +80,74 @@ void main() {
     expect(find.text('Opción 2'), findsNothing);
     expect(find.textContaining('no es viable'), findsOneWidget);
     expect(find.textContaining('17,5 kWh'), findsOneWidget);
+    expect(
+      find.textContaining('conservando la reserva mínima de 15 %'),
+      findsOneWidget,
+    );
+    expect(find.text('No alcanzaría el destino'), findsOneWidget);
+    expect(find.text('0,0 %'), findsNothing);
     expect(find.textContaining('Energía estimada'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('muestra batería estimada si llega bajo la reserva', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: _buildRoutePlannerPage(
+          profile: _sampleProfile(),
+          routeRepository: _OneRouteRepository(distanceKm: 170),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('route-origin')), 'Quito');
+    await tester.enterText(
+      find.byKey(const ValueKey('route-destination')),
+      'Cuenca',
+    );
+    await tester.ensureVisible(find.byKey(const ValueKey('route-search')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('route-search')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('12,0 %'), findsOneWidget);
+    expect(find.text('No alcanzaría el destino'), findsNothing);
+    expect(
+      find.textContaining('queda por debajo de la reserva de 15 %'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('muestra batería estimada cuando conserva la reserva', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: _buildRoutePlannerPage(
+          profile: _sampleProfile(),
+          routeRepository: _OneRouteRepository(distanceKm: 150),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('route-origin')), 'Quito');
+    await tester.enterText(
+      find.byKey(const ValueKey('route-destination')),
+      'Cuenca',
+    );
+    await tester.ensureVisible(find.byKey(const ValueKey('route-search')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('route-search')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('20,0 %'), findsOneWidget);
+    expect(find.text('No alcanzaría el destino'), findsNothing);
+    expect(
+      find.text('La estimación alcanza la reserva mínima configurada.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('explica que falta configurar el backend de rutas', (
@@ -429,15 +502,18 @@ class _MemoryVehicleProfileStorage implements VehicleProfileStorage {
 }
 
 class _OneRouteRepository implements RouteRepository {
+  _OneRouteRepository({this.distanceKm = 250});
+
+  final double distanceKm;
   RouteRequest? lastRequest;
 
   @override
   Future<List<RouteOption>> findRoutes(RouteRequest request) async {
     lastRequest = request;
-    return const [
+    return [
       RouteOption(
         id: 'provider-route-1',
-        distanceKm: 250,
+        distanceKm: distanceKm,
         duration: Duration(hours: 4),
       ),
     ];
