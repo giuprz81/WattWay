@@ -1,0 +1,760 @@
+{
+  "documentType": "wattwayChargingStationResearchInventory",
+  "schemaVersion": "1.0.0",
+  "researchCheckedAt": "2026-12-03",
+  "coverage": "Quito and nearby areas, Ecuador",
+  "productionCatalogPath": "assets/data/charging_stations.geojson",
+  "notForProduction": true,
+  "candidateCount": 31,
+  "evidenceLevelDefinitions": {
+    "A": "Direct source evidence sufficient to consider inclusion; final review and data licensing/access checks remain pending.",
+    "B": "Charger existence is supported, but the exact candidate identity, location, or technical/access details remain incomplete or conflicting.",
+    "C": "Secondary or insufficient evidence; treat as a research lead and verify before any production use."
+  },
+  "fieldNotes": {
+    "coordinates": "All coordinates are null. An establishment address or map listing was not converted into exact charger coordinates.",
+    "accessType": "unknown means public access has not been confirmed for that charger. A free-charge claim is not evidence of public access.",
+    "infrastructureVerificationStatus": "confirmed refers only to source-backed existence of charging infrastructure, not operational availability. pending means the site's infrastructure or identity needs further confirmation.",
+    "connectors": "Connector entries are sourced claims, not independently verified production data. Unclassifiable source labels remain in sourceLabel and have a null type.",
+    "availability": "No candidate is represented as operationally available now. Secondary listings that flag a point as not working are noted as unverified reports, not current status.",
+    "reportedClaims": "Source-scoped claims preserve distinctions between official system-level statements and secondary point-level entries. Claims are not silently merged into confirmed station specifications."
+  },
+  "coordinateProvenanceConventions": {
+    "canonicalCoordinates": "Each candidate's existing latitude and longitude fields remain the sole accepted coordinate pair. Keep both null until that candidate's location is validated.",
+    "metadataField": "candidates[].coordinateProvenance",
+    "locationTypeValues": ["charger", "parking", "establishment"],
+    "sourceTypeValues": ["official_operator", "official_establishment", "map_provider", "secondary_directory", "field_verification"],
+    "precisionLevelValues": ["charger_exact", "site_level", "approximate", "unknown"],
+    "validationStatusValues": ["pending", "validated", "rejected"],
+    "reportedCoordinates": "A source-reported pair that is not yet accepted may be stored only in coordinateProvenance.reportedCoordinates while candidate.latitude and candidate.longitude remain null. After validation, transfer the pair to the candidate fields and clear reportedCoordinates to avoid duplication.",
+    "preparedCandidateCount": 31
+  },
+  "candidates": [
+    {
+      "researchId": "conectz-plaza-conectz",
+      "coordinateProvenance": {"locationType": null, "sourceUrl": "https://conectz.com.ec/mapa/", "sourceType": "official_operator", "checkedAt": "2026-12-03", "description": "The official Conectz map identifies Plaza Conectz at Rábida y Orellana, Quito. No numeric coordinates were recovered; this is location evidence only, not a coordinate pair.", "precisionLevel": "unknown", "validationStatus": "pending", "reportedCoordinates": null},
+      "name": "Plaza Conectz",
+      "operator": "Conectz",
+      "address": "Rábida y Orellana, Quito",
+      "latitude": null,
+      "longitude": null,
+      "establishmentType": null,
+      "accessType": "unknown",
+      "powerKw": null,
+      "infrastructureVerificationStatus": "confirmed",
+      "infrastructureVerificationAt": "2026-12-03",
+      "evidenceLevel": "A",
+      "sources": [
+        {"url": "https://conectz.com.ec/mapa", "type": "operator_official_locator", "description": "Lists Plaza Conectz at Rábida y Orellana in Quito; the locator labels it ultra-fast but gives no connector or kW value.", "checkedAt": "2026-12-03"},
+        {"url": "https://conectz.com.ec/", "type": "operator_official_homepage", "description": "States that the charging system has 680 kW managed by an intelligent central system distributing power across eight dispensers; this is retained as a system-level claim, not per-dispenser power.", "checkedAt": "2026-12-03"},
+        {"url": "https://electromaps.com/es/puntos-carga/ecuador/distrito-metropolitano-de-quito/quito/conectz-avenida-francisco-de-orellana", "type": "secondary_charging_directory", "description": "Reports six CCS2 connectors at 80 kW, one CCS2 at 3 kW, and one GB/T DC at 3 kW. Secondary connector distribution; it must be reconciled with the operator's separate 680 kW system-level statement.", "checkedAt": "2026-12-03", "sourceUpdatedAt": "2026-07-13"}
+      ],
+      "connectors": [
+        {"type": "ccs2", "sourceLabel": "CCS2", "maxPowerKw": 80, "quantity": 6, "claimEvidenceLevel": "C", "sourceUrl": "https://electromaps.com/es/puntos-carga/ecuador/distrito-metropolitano-de-quito/quito/conectz-avenida-francisco-de-orellana", "sourceUpdatedAt": "2026-07-13"},
+        {"type": "ccs2", "sourceLabel": "CCS2", "maxPowerKw": 3, "quantity": 1, "claimEvidenceLevel": "C", "sourceUrl": "https://electromaps.com/es/puntos-carga/ecuador/distrito-metropolitano-de-quito/quito/conectz-avenida-francisco-de-orellana", "sourceUpdatedAt": "2026-07-13"},
+        {"type": "gbT", "sourceLabel": "GB/T DC", "maxPowerKw": 3, "quantity": 1, "claimEvidenceLevel": "C", "sourceUrl": "https://electromaps.com/es/puntos-carga/ecuador/distrito-metropolitano-de-quito/quito/conectz-avenida-francisco-de-orellana", "sourceUpdatedAt": "2026-07-13"}
+      ],
+      "reportedClaims": [
+        {"field": "sharedSystemPower", "valueKw": 680, "dispensers": 8, "sourceType": "operator_official_homepage", "evidenceLevel": "A", "sourceUrl": "https://conectz.com.ec/", "scope": "System-level power managed by a central intelligent system; not an individual connector or dispenser rating."},
+        {"field": "connectorInventory", "value": "6 CCS2 at 80 kW; 1 CCS2 at 3 kW; 1 GB/T DC at 3 kW", "sourceType": "secondary_charging_directory", "evidenceLevel": "C", "sourceUrl": "https://electromaps.com/es/puntos-carga/ecuador/distrito-metropolitano-de-quito/quito/conectz-avenida-francisco-de-orellana", "sourceUpdatedAt": "2026-07-13", "scope": "Secondary point-level listing, not confirmed by Conectz."}
+      ],
+      "pendingVerification": ["exact charger coordinates", "operator confirmation of connector types, count, and per-connector power", "reconcile the system-level 680 kW statement with the secondary point-level connector listing", "site-specific public access conditions", "current operating status", "source reuse terms"],
+      "notes": "Official 680 kW system-level information and secondary connector-level claims are kept separate. Do not replace or combine the official statement with the secondary distribution as if one confirmed the other. The operator's general description of its network as public charging is not treated as site-level access confirmation."
+    },
+    {
+      "researchId": "conectz-plaza-americas",
+      "coordinateProvenance": {"locationType": null, "sourceUrl": null, "sourceType": null, "checkedAt": null, "description": null, "precisionLevel": "unknown", "validationStatus": "pending", "reportedCoordinates": null},
+      "name": "Plaza de las Américas",
+      "operator": "Conectz",
+      "address": "Av. NNUU y República, Quito",
+      "latitude": null,
+      "longitude": null,
+      "establishmentType": null,
+      "accessType": "unknown",
+      "connectors": [],
+      "powerKw": null,
+      "infrastructureVerificationStatus": "confirmed",
+      "infrastructureVerificationAt": "2026-12-03",
+      "evidenceLevel": "A",
+      "sources": [
+        {"url": "https://conectz.com.ec/mapa", "type": "operator_official_locator", "description": "Lists Plaza de las Américas at Av. NNUU y República in Quito; the locator labels it ultra-fast but gives no connector or kW value.", "checkedAt": "2026-12-03"}
+      ],
+      "pendingVerification": ["exact charger coordinates", "connector type and count", "power in kW", "site-specific public access conditions", "current operating status", "source reuse terms"],
+      "notes": "A charging location is listed by the operator; ultra-fast is not a numeric power specification."
+    },
+    {
+      "researchId": "conectz-plaza-awki",
+      "coordinateProvenance": {"locationType": null, "sourceUrl": null, "sourceType": null, "checkedAt": null, "description": null, "precisionLevel": "unknown", "validationStatus": "pending", "reportedCoordinates": null},
+      "name": "Plaza Awki",
+      "operator": "Conectz",
+      "address": "Belisario Quevedo y Alonzo Lamiña, Quito",
+      "latitude": null,
+      "longitude": null,
+      "establishmentType": null,
+      "accessType": "unknown",
+      "connectors": [],
+      "powerKw": null,
+      "infrastructureVerificationStatus": "confirmed",
+      "infrastructureVerificationAt": "2026-12-03",
+      "evidenceLevel": "A",
+      "sources": [
+        {"url": "https://conectz.com.ec/mapa", "type": "operator_official_locator", "description": "Lists Plaza Awki at Belisario Quevedo y Alonzo Lamiña in Quito; the locator labels it ultra-fast but gives no connector or kW value.", "checkedAt": "2026-12-03"}
+      ],
+      "pendingVerification": ["exact charger coordinates", "connector type and count", "power in kW", "site-specific public access conditions", "current operating status", "source reuse terms"],
+      "notes": "A charging location is listed by the operator; ultra-fast is not a numeric power specification."
+    },
+    {
+      "researchId": "conectz-hospital-vozandes",
+      "coordinateProvenance": {"locationType": null, "sourceUrl": null, "sourceType": null, "checkedAt": null, "description": null, "precisionLevel": "unknown", "validationStatus": "pending", "reportedCoordinates": null},
+      "name": "Hospital Vozandes",
+      "operator": "Conectz",
+      "address": "Av. Juan José de Villalengua y Veracruz, Quito",
+      "latitude": null,
+      "longitude": null,
+      "establishmentType": null,
+      "accessType": "unknown",
+      "connectors": [],
+      "powerKw": null,
+      "infrastructureVerificationStatus": "confirmed",
+      "infrastructureVerificationAt": "2026-12-03",
+      "evidenceLevel": "A",
+      "sources": [
+        {"url": "https://conectz.com.ec/mapa", "type": "operator_official_locator", "description": "Lists a Conectz charging location at Hospital Vozandes, Av. Juan José de Villalengua y Veracruz, Quito.", "checkedAt": "2026-12-03"}
+      ],
+      "pendingVerification": ["exact charger coordinates within the hospital site", "connector type and count", "power in kW", "site-specific public access conditions", "current operating status", "source reuse terms"],
+      "notes": "The hospital's name and location do not establish that charging is accessible to the public."
+    },
+    {
+      "researchId": "conectz-pampite-cumbaya",
+      "coordinateProvenance": {"locationType": null, "sourceUrl": null, "sourceType": null, "checkedAt": null, "description": null, "precisionLevel": "unknown", "validationStatus": "pending", "reportedCoordinates": null},
+      "name": "Pampite, Cumbayá",
+      "operator": "Conectz",
+      "address": "Pampite, Quito (postal code 170157 in locator)",
+      "latitude": null,
+      "longitude": null,
+      "establishmentType": null,
+      "accessType": "unknown",
+      "connectors": [],
+      "powerKw": null,
+      "infrastructureVerificationStatus": "confirmed",
+      "infrastructureVerificationAt": "2026-12-03",
+      "evidenceLevel": "A",
+      "sources": [
+        {"url": "https://conectz.com.ec/mapa", "type": "operator_official_locator", "description": "Lists a Conectz charging location in Quito as Pampite, postal code 170157; no exact charger address or coordinates are provided.", "checkedAt": "2026-12-03"}
+      ],
+      "pendingVerification": ["exact site identity and charger coordinates", "connector type and count", "power in kW", "site-specific public access conditions", "current operating status", "source reuse terms"],
+      "notes": "Do not use the postal code or area name as a point coordinate."
+    },
+    {
+      "researchId": "maresa-san-rafael",
+      "coordinateProvenance": {"locationType": null, "sourceUrl": null, "sourceType": null, "checkedAt": null, "description": null, "precisionLevel": "unknown", "validationStatus": "pending", "reportedCoordinates": null},
+      "name": "Maresa Center San Rafael",
+      "operator": "Maresa Center",
+      "address": "Av. Rumiñahui y Giovanni Farina, San Rafael, frente a Pintulac",
+      "latitude": null,
+      "longitude": null,
+      "establishmentType": null,
+      "accessType": "unknown",
+      "connectors": [],
+      "powerKw": null,
+      "infrastructureVerificationStatus": "confirmed",
+      "infrastructureVerificationAt": "2026-12-03",
+      "evidenceLevel": "A",
+      "sources": [
+        {"url": "https://landing.corpmaresa.com.ec/puntos-de-carga-maresa-center", "type": "operator_official_locator", "description": "Maresa Center's official charging-points locator identifies the San Rafael location; the page describes its charging network but does not expose connector or access details here.", "checkedAt": "2026-12-03"}
+      ],
+      "pendingVerification": ["exact charger coordinates", "connector type and count", "power in kW", "site-specific access conditions", "current operating status", "source reuse terms"],
+      "notes": "A free-charge statement is not interpreted as public access."
+    },
+    {
+      "researchId": "maresa-quicentro-sur",
+      "coordinateProvenance": {"locationType": null, "sourceUrl": null, "sourceType": null, "checkedAt": null, "description": null, "precisionLevel": "unknown", "validationStatus": "pending", "reportedCoordinates": null},
+      "name": "Maresa Center Quicentro Sur",
+      "operator": "Maresa Center",
+      "address": "Quitumbe Ñan y Morán Valverde, CC Quicentro Sur, local 69 (frente a Sweet & Coffee)",
+      "latitude": null,
+      "longitude": null,
+      "establishmentType": null,
+      "accessType": "unknown",
+      "connectors": [],
+      "powerKw": null,
+      "infrastructureVerificationStatus": "confirmed",
+      "infrastructureVerificationAt": "2026-12-03",
+      "evidenceLevel": "A",
+      "sources": [
+        {"url": "https://landing.corpmaresa.com.ec/puntos-de-carga-maresa-center", "type": "operator_official_locator", "description": "Maresa Center's official charging-points locator identifies the Quicentro Sur location; the listed address is for the candidate site, not an exact charger coordinate.", "checkedAt": "2026-12-03"}
+      ],
+      "pendingVerification": ["exact charger coordinates within the mall", "connector type and count", "power in kW", "site-specific access conditions", "current operating status", "source reuse terms"],
+      "notes": "Kept distinct from the separate Quicentro Shopping candidate; no evidence reviewed establishes they are the same charger."
+    },
+    {
+      "researchId": "maresa-mariscal-sucre-sur",
+      "coordinateProvenance": {"locationType": null, "sourceUrl": null, "sourceType": null, "checkedAt": null, "description": null, "precisionLevel": "unknown", "validationStatus": "pending", "reportedCoordinates": null},
+      "name": "Maresa Center Mariscal Sucre Sur",
+      "operator": "Maresa Center",
+      "address": "Av. Mariscal Sucre NS24-172 y Tabiazo",
+      "latitude": null,
+      "longitude": null,
+      "establishmentType": null,
+      "accessType": "unknown",
+      "connectors": [],
+      "powerKw": null,
+      "infrastructureVerificationStatus": "confirmed",
+      "infrastructureVerificationAt": "2026-12-03",
+      "evidenceLevel": "A",
+      "sources": [
+        {"url": "https://landing.corpmaresa.com.ec/puntos-de-carga-maresa-center", "type": "operator_official_locator", "description": "Maresa Center's official charging-points locator identifies the Mariscal Sucre Sur location.", "checkedAt": "2026-12-03"}
+      ],
+      "pendingVerification": ["exact charger coordinates", "connector type and count", "power in kW", "site-specific access conditions", "current operating status", "source reuse terms"],
+      "notes": "The candidate is a site listing; it does not assert operational status."
+    },
+    {
+      "researchId": "maresa-mariana-de-jesus",
+      "coordinateProvenance": {"locationType": null, "sourceUrl": null, "sourceType": null, "checkedAt": null, "description": null, "precisionLevel": "unknown", "validationStatus": "pending", "reportedCoordinates": null},
+      "name": "Maresa Center Mariana de Jesús",
+      "operator": "Maresa Center",
+      "address": "Av. Mariana de Jesús y Av. América, esquina",
+      "latitude": null,
+      "longitude": null,
+      "establishmentType": null,
+      "accessType": "unknown",
+      "connectors": [],
+      "powerKw": null,
+      "infrastructureVerificationStatus": "confirmed",
+      "infrastructureVerificationAt": "2026-12-03",
+      "evidenceLevel": "A",
+      "sources": [
+        {"url": "https://landing.corpmaresa.com.ec/puntos-de-carga-maresa-center", "type": "operator_official_locator", "description": "Maresa Center's official charging-points locator identifies the Mariana de Jesús location.", "checkedAt": "2026-12-03"}
+      ],
+      "pendingVerification": ["exact charger coordinates", "connector type and count", "power in kW", "site-specific access conditions", "current operating status", "source reuse terms"],
+      "notes": "Address describes the candidate site and must not be treated as the charger position."
+    },
+    {
+      "researchId": "maresa-granados",
+      "coordinateProvenance": {"locationType": null, "sourceUrl": null, "sourceType": null, "checkedAt": null, "description": null, "precisionLevel": "unknown", "validationStatus": "pending", "reportedCoordinates": null},
+      "name": "Maresa Center Granados",
+      "operator": "Maresa Center",
+      "address": "Av. Granados y De las Hiedras, frente a Corporación Maresa",
+      "latitude": null,
+      "longitude": null,
+      "establishmentType": null,
+      "accessType": "unknown",
+      "connectors": [],
+      "powerKw": null,
+      "infrastructureVerificationStatus": "confirmed",
+      "infrastructureVerificationAt": "2026-12-03",
+      "evidenceLevel": "A",
+      "sources": [
+        {"url": "https://landing.corpmaresa.com.ec/puntos-de-carga-maresa-center", "type": "operator_official_locator", "description": "Maresa Center's official charging-points locator identifies the Granados location.", "checkedAt": "2026-12-03"}
+      ],
+      "pendingVerification": ["exact charger coordinates", "connector type and count", "power in kW", "site-specific access conditions", "current operating status", "source reuse terms"],
+      "notes": "No connector or power specification is inferred from the operator name or location."
+    },
+    {
+      "researchId": "maresa-cumbaya",
+      "coordinateProvenance": {"locationType": "charger", "sourceUrl": "https://maps.app.goo.gl/GtjTXoCZRjSHoLTZA", "sourceType": "official_operator", "checkedAt": "2026-12-03", "description": "The official iCAUR locator lists this Google Maps short link under the 'Punto de carga' section for Maresa Center Cumbayá. The short link could not be resolved to coordinates; do not substitute coordinates from other dealership links.", "precisionLevel": "unknown", "validationStatus": "pending", "reportedCoordinates": null},
+      "name": "Maresa Center Cumbayá",
+      "operator": "Maresa Center",
+      "address": "Av. Oswaldo Guayasamín, frente al Hospital de los Valles",
+      "latitude": null,
+      "longitude": null,
+      "establishmentType": null,
+      "accessType": "unknown",
+      "powerKw": null,
+      "infrastructureVerificationStatus": "confirmed",
+      "infrastructureVerificationAt": "2026-12-03",
+      "evidenceLevel": "A",
+      "sources": [
+        {"url": "https://landing.corpmaresa.com.ec/puntos-de-carga-maresa-center", "type": "operator_official_locator", "description": "Maresa Center's official charging-points locator identifies the Cumbayá location.", "checkedAt": "2026-12-03"},
+                        {"url": "https://www.electromaps.com/es/puntos-carga/ecuador/distrito-metropolitano-de-quito/quito/chery-cumbaya-maresa-center-avenida-oswaldo-guayasamin", "type": "secondary_charging_directory", "description": "Reports one Type 2 connector at 7.5 kW and says its record was updated 2025-06-11; this is not a Maresa-confirmed technical specification.", "checkedAt": "2026-12-03", "sourceUpdatedAt": "2025-06-11"},
+                        {"url": "https://www.icaur.ec/concesionarios-icaur", "type": "operator_official_locator", "description": "The official iCAUR locator lists Maresa Center Cumbayá with a 'Punto de carga' Google Maps link; the short link is retained in coordinateProvenance and has not yielded coordinates.", "checkedAt": "2026-12-03"}
+      ],
+      "connectors": [
+        {"type": "type2", "sourceLabel": "TYPE 2", "maxPowerKw": 7.5, "quantity": 1, "claimEvidenceLevel": "C", "sourceUrl": "https://www.electromaps.com/es/puntos-carga/ecuador/distrito-metropolitano-de-quito/quito/chery-cumbaya-maresa-center-avenida-oswaldo-guayasamin", "sourceUpdatedAt": "2025-06-11"}
+      ],
+      "pendingVerification": ["exact charger coordinates", "primary confirmation of the secondary Type 2 / 7.5 kW claim", "site-specific access conditions", "current operating status", "source reuse terms"],
+      "notes": "The Type 2 connector and 7.5 kW value are secondary claims from a listing updated 2025-06-11, not specifications confirmed by Maresa. Do not merge with other Cumbayá candidates without evidence of identical charger location."
+    },
+    {
+      "researchId": "maresa-condado-shopping",
+      "coordinateProvenance": {"locationType": null, "sourceUrl": null, "sourceType": null, "checkedAt": null, "description": null, "precisionLevel": "unknown", "validationStatus": "pending", "reportedCoordinates": null},
+      "name": "Maresa Center Condado Shopping",
+      "operator": "Maresa Center",
+      "address": "Condado Shopping, planta baja",
+      "latitude": null,
+      "longitude": null,
+      "establishmentType": "shoppingMall",
+      "accessType": "unknown",
+      "connectors": [],
+      "powerKw": null,
+      "infrastructureVerificationStatus": "confirmed",
+      "infrastructureVerificationAt": "2026-12-03",
+      "evidenceLevel": "A",
+      "sources": [
+        {"url": "https://landing.corpmaresa.com.ec/puntos-de-carga-maresa-center", "type": "operator_official_locator", "description": "Maresa Center's official charging-points locator identifies its Condado Shopping location.", "checkedAt": "2026-12-03"}
+      ],
+      "pendingVerification": ["exact charger coordinates within the mall", "connector type and count", "power in kW", "site-specific access conditions", "current operating status", "source reuse terms"],
+      "notes": "The establishment type follows the explicitly named shopping centre; access for charging remains unknown."
+    },
+    {
+      "researchId": "mall-el-jardin",
+      "coordinateProvenance": {"locationType": "establishment", "sourceUrl": "https://mapcarta.com/W798075870", "sourceType": "map_provider", "checkedAt": "2026-12-03", "description": "Mapcarta reports coordinates for the Mall El Jardín retail building based on OpenStreetMap. This is the establishment/building point, not the charging point; the official mall page separately places charging stations on Level 0.", "precisionLevel": "site_level", "validationStatus": "pending", "reportedCoordinates": {"latitude": -0.19023, "longitude": -78.48703}},
+      "name": "Mall El Jardín",
+      "operator": null,
+      "address": null,
+      "latitude": null,
+      "longitude": null,
+      "establishmentType": "shoppingMall",
+      "accessType": "unknown",
+      "connectors": [
+        {"type": "type1", "sourceLabel": "Pared Tipo 1 (adaptador)", "maxPowerKw": 7, "quantity": null, "claimEvidenceLevel": "C", "sourceUrl": "https://evcarga.github.io/cargadores/quito.html"}
+      ],
+      "powerKw": null,
+      "sources": [
+        {"url": "https://evcarga.github.io/cargadores/quito.html", "type": "secondary_community_directory", "description": "Lists Mall El Jardín and reports a wall Type 1 connector, 7 kW, and hours; these technical details are secondary claims and are not verified here.", "checkedAt": "2026-12-03"},
+        {"url": "https://malleljardin.com.ec/parqueadero/", "type": "establishment_official_parking_page", "description": "Confirms EV charging stations on Level 0 beside the KIA electric charging point. It publishes parking hours and rates, not charger operating hours, connector, or power.", "checkedAt": "2026-12-03"},
+        {"url": "https://mapcarta.com/W798075870", "type": "map_provider", "description": "Reports coordinates for the Mall El Jardín commercial building, based on OpenStreetMap; not a charger coordinate.", "checkedAt": "2026-12-03"}
+      ],
+      "reportedClaims": [
+        {"field": "chargerLocation", "value": "Level 0, beside the KIA electric charging point", "sourceType": "establishment_official_parking_page", "evidenceLevel": "A", "sourceUrl": "https://malleljardin.com.ec/parqueadero/", "scope": "Confirms charging infrastructure location within the mall; does not establish charger operation or technical details."},
+        {"field": "parkingHours", "value": "Monday-Saturday 10:00-20:30; Sundays and holidays 10:00-19:30", "sourceType": "establishment_official_parking_page", "evidenceLevel": "A", "sourceUrl": "https://malleljardin.com.ec/parqueadero/", "scope": "Mall parking hours only; not evidence that the charger is accessible or operating during all of these hours."},
+        {"field": "parkingRates", "value": "First 2 hours free; then USD 1 per hour or fraction", "sourceType": "establishment_official_parking_page", "evidenceLevel": "A", "sourceUrl": "https://malleljardin.com.ec/parqueadero/", "scope": "Parking fee, not charging price."}
+      ],
+      "infrastructureVerificationStatus": "confirmed",
+      "infrastructureVerificationAt": "2026-12-03",
+      "evidenceLevel": "A",
+      "pendingVerification": ["exact charger coordinates", "primary confirmation of the secondary connector and 7 kW claim", "charger-specific access and operating hours", "current operating status", "source reuse terms"],
+      "notes": "The official mall page confirms charging stations at Level 0 beside a KIA charging point. Its parking hours and rates are not treated as charger hours or charging price. The directory's Type 1 / 7 kW claim remains secondary."
+    },
+    {
+      "researchId": "quicentro-shopping",
+      "coordinateProvenance": {"locationType": null, "sourceUrl": "https://www.openchargemap.org/poi/details/202307", "sourceType": "secondary_directory", "checkedAt": "2026-12-03", "description": "The supplied reference identifies Open Charge Map POI 202307 as reporting the source coordinates below and five Type 2 socket-only points. The detail URL could not be independently retrieved in this inspection; the listing is noted as not recently verified. The pin's exact relationship to the automobile chargers is unconfirmed. The reference also mentions a space reserved for scooters in the underground parking. These remain pending source-reported coordinates, not the accepted Quicentro location.", "precisionLevel": "unknown", "validationStatus": "pending", "reportedCoordinates": {"latitude": -0.17660592139014852, "longitude": -78.47857180803817}},
+      "name": "Quicentro Shopping",
+      "operator": "Quicentro Shopping",
+      "address": null,
+      "latitude": null,
+      "longitude": null,
+      "establishmentType": "shoppingMall",
+      "accessType": "unknown",
+      "connectors": [
+        {"type": null, "sourceLabel": "Electrolinera / 2 pistolas CS2 (directory label; not normalized)", "maxPowerKw": 60, "quantity": 2, "claimEvidenceLevel": "C", "sourceUrl": "https://evcarga.github.io/cargadores/quito.html"}
+      ],
+      "powerKw": null,
+      "infrastructureVerificationStatus": "confirmed",
+      "infrastructureVerificationAt": "2026-12-03",
+      "evidenceLevel": "A",
+      "sources": [
+        {"url": "https://www.quicentro.com/parqueadero", "type": "establishment_official_page", "description": "Quicentro Shopping's official parking page states that it has charging stations for electric vehicles; it does not publish connector, power, charger coordinates, or access rules.", "checkedAt": "2026-12-03"},
+        {"url": "https://www.quicentro.com/medio-ambiente/", "type": "establishment_official_environment_page", "description": "Separately mentions a free charger for electric bicycles and an electrolinera for electric cars; the free statement applies to the bicycle charger only.", "checkedAt": "2026-12-03"},
+        {"url": "https://evcarga.github.io/cargadores/quito.html", "type": "secondary_community_directory", "description": "Separately reports two 'CS2' guns, 60 kW, and hours. 'CS2' is retained as raw text because the source label is not enough to normalize a connector standard.", "checkedAt": "2026-12-03"}
+      ],
+      "reportedClaims": [
+        {"field": "electricBicycleChargerPrice", "value": "free", "sourceType": "establishment_official_environment_page", "evidenceLevel": "A", "sourceUrl": "https://www.quicentro.com/medio-ambiente/", "scope": "Applies to the electric bicycle charger only; not attributed to the car electrolinera."},
+        {"field": "carChargingInfrastructure", "value": "electrolinera for electric cars", "sourceType": "establishment_official_environment_page", "evidenceLevel": "A", "sourceUrl": "https://www.quicentro.com/medio-ambiente/", "scope": "Existence claim only; no car charging price or technical specification published on this page."}
+      ],
+      "pendingVerification": ["exact charger coordinates", "primary confirmation of connector count and power", "site-specific public access conditions", "current operating status", "source reuse terms"],
+      "notes": "Official evidence confirms the existence of charging infrastructure only. Secondary technical claims remain unverified; a free-charge statement in a directory is not used to infer public access."
+    },
+    {
+      "researchId": "power-hub-el-bosque",
+      "coordinateProvenance": {"locationType": null, "sourceUrl": null, "sourceType": null, "checkedAt": null, "description": null, "precisionLevel": "unknown", "validationStatus": "pending", "reportedCoordinates": null},
+      "name": "Power Hub El Bosque",
+      "operator": "Power Hub",
+      "address": "Oe7-90 La Industrial, Quito (secondary directory listing)",
+      "latitude": null,
+      "longitude": null,
+      "establishmentType": null,
+      "accessType": "unknown",
+      "connectors": [
+        {"type": "ccs2", "sourceLabel": "1 CCS2", "maxPowerKw": null, "quantity": 1, "claimEvidenceLevel": "C", "sourceUrl": "https://evcarga.github.io/cargadores/quito.html"},
+        {"type": "ccs1", "sourceLabel": "1 CCS1", "maxPowerKw": null, "quantity": 1, "claimEvidenceLevel": "C", "sourceUrl": "https://evcarga.github.io/cargadores/quito.html"},
+        {"type": "gbT", "sourceLabel": "4 GB/T", "maxPowerKw": null, "quantity": 4, "claimEvidenceLevel": "C", "sourceUrl": "https://evcarga.github.io/cargadores/quito.html"}
+      ],
+      "powerKw": null,
+      "infrastructureVerificationStatus": "pending",
+      "infrastructureVerificationAt": null,
+      "evidenceLevel": "C",
+      "sources": [
+        {"url": "https://evcarga.github.io/cargadores/quito.html", "type": "secondary_community_directory", "description": "Lists Power Hub and reports six hoses: one CCS2, one CCS1, and four GB/T, with 60 kW stated at station level.", "checkedAt": "2026-12-03"},
+        {"url": "https://electromaps-main-website.prod.wall-box.com/es/puntos-carga/ecuador/distrito-metropolitano-de-quito/quito/power-hub-el-bosque-la-industrial", "type": "secondary_charging_directory", "description": "Lists Power Hub El Bosque and six connectors; connector-level details should be checked because secondary listings may differ.", "checkedAt": "2026-12-03"}
+      ],
+      "pendingVerification": ["primary source confirming the station and exact site address", "exact charger coordinates", "connector counts and per-connector power", "site-specific public access conditions", "current operating status", "source reuse terms"],
+      "notes": "No station-wide power was copied because the secondary source gives no unambiguous per-connector mapping; directory records disagree in presentation of power."
+    },
+    {
+      "researchId": "paseo-san-francisco",
+      "coordinateProvenance": {"locationType": null, "sourceUrl": null, "sourceType": null, "checkedAt": null, "description": null, "precisionLevel": "unknown", "validationStatus": "pending", "reportedCoordinates": null},
+      "name": "Paseo San Francisco",
+      "operator": null,
+      "address": null,
+      "latitude": null,
+      "longitude": null,
+      "establishmentType": "shoppingMall",
+      "accessType": "unknown",
+      "connectors": [
+        {"type": "type2", "sourceLabel": "Pared Tipo 2", "maxPowerKw": 7, "quantity": null, "claimEvidenceLevel": "C", "sourceUrl": "https://evcarga.github.io/cargadores/quito.html"}
+      ],
+      "powerKw": null,
+      "infrastructureVerificationStatus": "pending",
+      "infrastructureVerificationAt": null,
+      "evidenceLevel": "C",
+      "sources": [
+        {"url": "https://evcarga.github.io/cargadores/quito.html", "type": "secondary_community_directory", "description": "Lists Paseo San Francisco with a wall Type 2 claim, 7 kW, and hours; the page also marks it 'no sirve por el momento', an unverified report rather than current operational data.", "checkedAt": "2026-12-03"}
+      ],
+      "pendingVerification": ["primary source confirming charger existence and current installation", "exact charger coordinates", "connector and power claim", "site-specific public access conditions", "current operating status", "source reuse terms"],
+      "notes": "Do not present the secondary 'not working' notice as a live status."
+    },
+    {
+      "researchId": "electrolinera-la-ronda",
+      "coordinateProvenance": {"locationType": null, "sourceUrl": null, "sourceType": null, "checkedAt": null, "description": null, "precisionLevel": "unknown", "validationStatus": "pending", "reportedCoordinates": null},
+      "name": "Electrolinera La Ronda",
+      "operator": null,
+      "address": "Parqueadero La Ronda / Calle Guayaquil (secondary listings; exact site unresolved)",
+      "latitude": null,
+      "longitude": null,
+      "establishmentType": "parking",
+      "accessType": "unknown",
+      "connectors": [
+        {"type": "type1", "sourceLabel": "KIA La Ronda: Tipo 1", "maxPowerKw": 7, "quantity": null, "claimEvidenceLevel": "C", "sourceUrl": "https://evcarga.github.io/cargadores/quito.html"}
+      ],
+      "powerKw": null,
+      "infrastructureVerificationStatus": "pending",
+      "infrastructureVerificationAt": null,
+      "evidenceLevel": "C",
+      "sources": [
+        {"url": "https://evcarga.github.io/cargadores/quito.html", "type": "secondary_community_directory", "description": "Lists KIA La Ronda at Parqueadero La Ronda, Calle Guayaquil, and reports Type 1 at 7 kW.", "checkedAt": "2026-12-03"},
+        {"url": "https://www.electromaps.com/es/puntos-carga/ecuador/distrito-metropolitano-de-quito/quito", "type": "secondary_charging_directory", "description": "Lists a parking charge point named Parqueadero La Ronda; exact identity with the candidate name is not established.", "checkedAt": "2026-12-03"}
+      ],
+      "pendingVerification": ["whether this is the same point as KIA La Ronda / Parqueadero La Ronda", "primary source and exact charger location", "connector and power claim", "site-specific public access conditions", "current operating status", "source reuse terms"],
+      "notes": "Preserved as one candidate without merging similarly named secondary listings."
+    },
+    {
+      "researchId": "energycar-megamaxi-unspecified",
+      "coordinateProvenance": {"locationType": null, "sourceUrl": null, "sourceType": null, "checkedAt": null, "description": null, "precisionLevel": "unknown", "validationStatus": "pending", "reportedCoordinates": null},
+      "name": "EnergyCar Megamaxi (sucursal no especificada)",
+      "operator": "EnergyCar (operator attribution requires confirmation)",
+      "address": null,
+      "latitude": null,
+      "longitude": null,
+      "establishmentType": null,
+      "accessType": "unknown",
+      "connectors": [],
+      "powerKw": null,
+      "infrastructureVerificationStatus": "pending",
+      "infrastructureVerificationAt": null,
+      "evidenceLevel": "C",
+      "sources": [
+        {"url": "https://evcarga.github.io/cargadores/quito.html", "type": "secondary_community_directory", "description": "Lists Megamaxi 6 de Diciembre separately and labels its listed equipment 'no sirve por el momento'; it does not identify that point as EnergyCar.", "checkedAt": "2026-12-03"},
+        {"url": "https://www.electromaps.com/es/puntos-carga/ecuador/distrito-metropolitano-de-quito/quito", "type": "secondary_charging_directory", "description": "Lists Energycar Supermaxi San Bartolo separately from Megamaxi 6 de Diciembre; this does not establish that either is the requested EnergyCar Megamaxi candidate.", "checkedAt": "2026-12-03"}
+      ],
+      "pendingVerification": ["source explicitly identifying the EnergyCar Megamaxi candidate", "exact Megamaxi branch and identity", "exact charger coordinates", "connectors and power", "site-specific public access conditions", "current operating status", "source reuse terms"],
+      "notes": "Do not merge the distinct Megamaxi 6 de Diciembre and Energycar Supermaxi San Bartolo directory entries; candidate identity remains unresolved."
+    },
+    {
+      "researchId": "urbapark-eeq-cumbaya",
+      "coordinateProvenance": {"locationType": null, "sourceUrl": null, "sourceType": null, "checkedAt": null, "description": null, "precisionLevel": "unknown", "validationStatus": "pending", "reportedCoordinates": null},
+      "name": "UrbaPark EEQ Cumbayá",
+      "operator": "UrbaPark / EEQ (listing attribution)",
+      "address": "194 Manuela Sáenz 170902; diagonal al reservorio de Cumbayá (Electromaps listing)",
+      "latitude": null,
+      "longitude": null,
+      "establishmentType": "parking",
+      "accessType": "unknown",
+      "connectors": [
+        {"type": "ccs2", "sourceLabel": "CCS2", "maxPowerKw": 30, "quantity": 1, "claimEvidenceLevel": "C", "sourceUrl": "https://www.electromaps.com/es/puntos-carga/ecuador/distrito-metropolitano-de-quito/quito/urbapark-eeq-manuela-saenz", "sourceUpdatedAt": "2026-05-07"},
+        {"type": "chademo", "sourceLabel": "CHAdeMO", "maxPowerKw": 30, "quantity": 1, "claimEvidenceLevel": "C", "sourceUrl": "https://www.electromaps.com/es/puntos-carga/ecuador/distrito-metropolitano-de-quito/quito/urbapark-eeq-manuela-saenz", "sourceUpdatedAt": "2026-05-07"},
+        {"type": "type2", "sourceLabel": "TYPE 2", "maxPowerKw": 7.4, "quantity": 1, "claimEvidenceLevel": "C", "sourceUrl": "https://www.electromaps.com/es/puntos-carga/ecuador/distrito-metropolitano-de-quito/quito/urbapark-eeq-manuela-saenz", "sourceUpdatedAt": "2026-05-07"}
+      ],
+      "powerKw": null,
+      "infrastructureVerificationStatus": "pending",
+      "infrastructureVerificationAt": null,
+      "evidenceLevel": "C",
+      "sources": [
+        {"url": "https://www.electromaps.com/es/puntos-carga/ecuador/distrito-metropolitano-de-quito/quito/urbapark-eeq-manuela-saenz", "type": "secondary_charging_directory", "description": "Lists CCS2 30 kW, CHAdeMO 30 kW, Type 2 7.4 kW; says to request activation from the parking guard and shows charge price 0. The listing was updated 2026-05-07.", "checkedAt": "2026-12-03", "sourceUpdatedAt": "2026-05-07"}
+      ],
+      "reportedClaims": [
+        {"field": "activationInstructions", "value": "Request activation from the guard at the parking entrance booth", "sourceType": "secondary_charging_directory", "evidenceLevel": "C", "sourceUrl": "https://www.electromaps.com/es/puntos-carga/ecuador/distrito-metropolitano-de-quito/quito/urbapark-eeq-manuela-saenz", "sourceUpdatedAt": "2026-05-07", "scope": "User instruction from a secondary listing; does not determine public or restricted access."},
+        {"field": "chargePrice", "value": 0, "sourceType": "secondary_charging_directory", "evidenceLevel": "C", "sourceUrl": "https://www.electromaps.com/es/puntos-carga/ecuador/distrito-metropolitano-de-quito/quito/urbapark-eeq-manuela-saenz", "sourceUpdatedAt": "2026-05-07", "scope": "Listing displays price 0 without a stated currency; not interpreted as proof of free public charging."}
+      ],
+      "pendingVerification": ["whether UrbaPark EEQ is identical to either EEQ Agencia Cumbayá candidate", "primary confirmation of charger existence and location", "exact charger coordinates", "secondary connector and power claims", "site-specific public access conditions", "current operating status", "source reuse terms"],
+      "notes": "Kept as a separate provisional candidate because EEQ reports do not provide an address or coordinates that would resolve whether this is one of the two Agencia Cumbayá points. The Electromaps location and technical details are secondary; activation by a guard and price 0 do not establish public access or current operation."
+    },
+    {
+      "researchId": "fenacotip-quito",
+      "coordinateProvenance": {"locationType": null, "sourceUrl": null, "sourceType": null, "checkedAt": null, "description": null, "precisionLevel": "unknown", "validationStatus": "pending", "reportedCoordinates": null},
+      "name": "Fenacotip",
+      "operator": "Fenacotip (candidate attribution)",
+      "address": null,
+      "latitude": null,
+      "longitude": null,
+      "establishmentType": null,
+      "accessType": "unknown",
+      "connectors": [],
+      "powerKw": null,
+      "infrastructureVerificationStatus": "pending",
+      "infrastructureVerificationAt": null,
+      "evidenceLevel": "C",
+      "sources": [
+        {"url": "https://voltika.app/charging-stations/quito", "type": "secondary_charging_directory", "description": "Names 'Fenacotip - Estación de servicio' in its Quito network list and gives a secondary directory address for that listing; no primary charger-specific record was found.", "checkedAt": "2026-12-03"},
+        {"url": "https://fenacotipec.com/fenacotip/contactos", "type": "establishment_official_contact_page", "description": "Confirms Fenacotip's institutional location in Quito, but does not confirm a charging facility; not used as a charger address.", "checkedAt": "2026-12-03"}
+      ],
+      "pendingVerification": ["primary source confirming a charger at Fenacotip", "charger-specific address and coordinates", "connector types and power", "site-specific public access conditions", "current operating status", "source reuse terms"],
+      "notes": "An institutional address is not treated as charger location."
+    },
+    {
+      "researchId": "eeq-agencia-san-miguel-de-los-bancos",
+      "coordinateProvenance": {"locationType": null, "sourceUrl": null, "sourceType": null, "checkedAt": null, "description": null, "precisionLevel": "unknown", "validationStatus": "pending", "reportedCoordinates": null},
+      "name": "EEQ Agencia San Miguel de Los Bancos",
+      "operator": "Empresa Eléctrica Quito (EEQ)",
+      "address": null,
+      "latitude": null,
+      "longitude": null,
+      "establishmentType": null,
+      "accessType": "unknown",
+      "connectors": [],
+      "powerKw": null,
+      "infrastructureVerificationStatus": "pending",
+      "infrastructureVerificationAt": null,
+      "evidenceLevel": "B",
+      "sources": [
+        {"url": "https://www.eeq.com.ec/documents/d/empresa-electrica-quito/30032026_informe_de_rendicion_de_cuentas_2025_vf_signed-signed-signed#page=26", "type": "utility_official_report", "description": "Reports one charging unit at Agencia Los Bancos; it does not use the full candidate name 'San Miguel de Los Bancos' or give charger coordinates.", "checkedAt": "2026-12-03"}
+      ],
+      "pendingVerification": ["whether 'Los Bancos' is the requested San Miguel de Los Bancos agency", "charger coordinates", "connectors and power", "public access eligibility", "current operating status", "source reuse terms"],
+      "notes": "The expanded agency name is retained from the candidate list, not confirmed by the report. The EEQ report does not establish public access."
+    },
+    {
+      "researchId": "eeq-agencia-calderon",
+      "coordinateProvenance": {"locationType": null, "sourceUrl": null, "sourceType": null, "checkedAt": null, "description": null, "precisionLevel": "unknown", "validationStatus": "pending", "reportedCoordinates": null},
+      "name": "EEQ Agencia Calderón",
+      "operator": "Empresa Eléctrica Quito (EEQ)",
+      "address": null,
+      "latitude": null,
+      "longitude": null,
+      "establishmentType": null,
+      "accessType": "unknown",
+      "connectors": [],
+      "powerKw": null,
+      "infrastructureVerificationStatus": "pending",
+      "infrastructureVerificationAt": null,
+      "evidenceLevel": "B",
+      "sources": [
+        {"url": "https://www.eeq.com.ec/documents/d/empresa-electrica-quito/30032026_informe_de_rendicion_de_cuentas_2025_vf_signed-signed-signed#page=26", "type": "utility_official_report", "description": "Reports one unit at Centro Operativo Calderón in the 2025 account; this may or may not be the candidate agency.", "checkedAt": "2026-12-03"},
+        {"url": "https://www.eeq.com.ec/documents/d/empresa-electrica-quito/informe-rdc-eeq-2023-signed-signed-signed#page=17", "type": "utility_official_report", "description": "The 2023 account reports two units at Agencia Calderón, conflicting in site name and count with the 2025 account.", "checkedAt": "2026-12-03"}
+      ],
+      "pendingVerification": ["whether Agencia Calderón and Centro Operativo Calderón are the same site", "reconcile the reported count of two in 2023 versus one at the differently named 2025 site", "charger coordinates", "connectors and power", "public access eligibility", "current operating status"],
+      "notes": "Keep separate from eeq-centro-operativo-norte-calderon until EEQ confirms identity; 2023 report says equipment served EEQ's internal fleet."
+    },
+    {
+      "researchId": "eeq-agencia-mariana-de-jesus",
+      "coordinateProvenance": {"locationType": null, "sourceUrl": null, "sourceType": null, "checkedAt": null, "description": null, "precisionLevel": "unknown", "validationStatus": "pending", "reportedCoordinates": null},
+      "name": "EEQ Agencia Mariana de Jesús",
+      "operator": "Empresa Eléctrica Quito (EEQ)",
+      "address": null,
+      "latitude": null,
+      "longitude": null,
+      "establishmentType": null,
+      "accessType": "unknown",
+      "connectors": [],
+      "powerKw": null,
+      "infrastructureVerificationStatus": "pending",
+      "infrastructureVerificationAt": null,
+      "evidenceLevel": "B",
+      "sources": [
+        {"url": "https://www.eeq.com.ec/documents/d/empresa-electrica-quito/30032026_informe_de_rendicion_de_cuentas_2025_vf_signed-signed-signed#page=26", "type": "utility_official_report", "description": "Reports one charger at the EEQ building Mariana de Jesús; the report calls it a building, not an agency.", "checkedAt": "2026-12-03"},
+        {"url": "https://www.eeq.com.ec/documents/d/empresa-electrica-quito/informe-rdc-eeq-2023-signed-signed-signed#page=17", "type": "utility_official_report", "description": "Also lists the Mariana de Jesús building among EEQ's installed charging locations.", "checkedAt": "2026-12-03"}
+      ],
+      "pendingVerification": ["whether the requested agency is the reported Mariana de Jesús building", "charger coordinates", "connectors and power", "public access eligibility", "current operating status", "source reuse terms"],
+      "notes": "Candidate name does not exactly match source wording; preserve pending identity review."
+    },
+    {
+      "researchId": "eeq-agencia-sangolqui",
+      "coordinateProvenance": {"locationType": null, "sourceUrl": null, "sourceType": null, "checkedAt": null, "description": null, "precisionLevel": "unknown", "validationStatus": "pending", "reportedCoordinates": null},
+      "name": "EEQ Agencia Sangolquí",
+      "operator": "Empresa Eléctrica Quito (EEQ)",
+      "address": null,
+      "latitude": null,
+      "longitude": null,
+      "establishmentType": null,
+      "accessType": "unknown",
+      "connectors": [],
+      "powerKw": null,
+      "infrastructureVerificationStatus": "confirmed",
+      "infrastructureVerificationAt": "2025-12-31",
+      "evidenceLevel": "A",
+      "sources": [
+        {"url": "https://www.eeq.com.ec/documents/d/empresa-electrica-quito/30032026_informe_de_rendicion_de_cuentas_2025_vf_signed-signed-signed#page=26", "type": "utility_official_report", "description": "Reports one fast-charging unit at Agencia Sangolquí, with an institutional cutoff of 2025-12-31; no coordinates or connector/power detail is given.", "checkedAt": "2026-12-03"}
+      ],
+      "pendingVerification": ["exact charger coordinates", "connector type and power", "public access eligibility", "current operating status", "source reuse terms"],
+      "notes": "Infrastructure existence is source-confirmed as of the report cutoff; this does not confirm public access or live operation."
+    },
+    {
+      "researchId": "eeq-centro-operativo-sur-turubamba",
+      "coordinateProvenance": {"locationType": null, "sourceUrl": null, "sourceType": null, "checkedAt": null, "description": null, "precisionLevel": "unknown", "validationStatus": "pending", "reportedCoordinates": null},
+      "name": "EEQ Centro Operativo Sur, Turubamba",
+      "operator": "Empresa Eléctrica Quito (EEQ)",
+      "address": null,
+      "latitude": null,
+      "longitude": null,
+      "establishmentType": null,
+      "accessType": "unknown",
+      "connectors": [],
+      "powerKw": null,
+      "infrastructureVerificationStatus": "confirmed",
+      "infrastructureVerificationAt": "2025-12-31",
+      "evidenceLevel": "A",
+      "sources": [
+        {"url": "https://www.eeq.com.ec/documents/d/empresa-electrica-quito/30032026_informe_de_rendicion_de_cuentas_2025_vf_signed-signed-signed#page=26", "type": "utility_official_report", "description": "Reports one unit at Centro Operativo Turubamba among EEQ's charging equipment; no exact coordinates or connector/power detail is given.", "checkedAt": "2026-12-03"}
+      ],
+      "pendingVerification": ["exact charger coordinates", "connector type and power", "public access eligibility", "current operating status", "source reuse terms"],
+      "notes": "The candidate's 'Sur' designation is not independently confirmed by this source. The report does not establish public access."
+    },
+    {
+      "researchId": "eeq-agencia-cumbaya-point-1",
+      "coordinateProvenance": {"locationType": null, "sourceUrl": null, "sourceType": null, "checkedAt": null, "description": null, "precisionLevel": "unknown", "validationStatus": "pending", "reportedCoordinates": null},
+      "name": "EEQ Agencia Cumbayá — punto candidato 1",
+      "operator": "Empresa Eléctrica Quito (EEQ)",
+      "address": null,
+      "latitude": null,
+      "longitude": null,
+      "establishmentType": null,
+      "accessType": "unknown",
+      "connectors": [],
+      "powerKw": null,
+      "infrastructureVerificationStatus": "confirmed",
+      "infrastructureVerificationAt": "2025-12-31",
+      "evidenceLevel": "A",
+      "sources": [
+        {"url": "https://www.eeq.com.ec/documents/d/empresa-electrica-quito/30032026_informe_de_rendicion_de_cuentas_2025_vf_signed-signed-signed#page=26", "type": "utility_official_report", "description": "The 2025 report records one charger at Agencia Cumbayá as of 2025-12-31.", "checkedAt": "2026-12-03"},
+        {"url": "https://www.eeq.com.ec/documents/d/empresa-electrica-quito/informe-rdc-eeq-2023-signed-signed-signed#page=17", "type": "utility_official_report", "description": "The 2023 report recorded two chargers at Agencia Cumbayá; retained as a separate historical count for reconciliation.", "checkedAt": "2026-12-03"}
+      ],
+      "pendingVerification": ["physical identity and coordinates of point 1", "reconcile 2025 count of one with 2023 count of two", "connectors and power", "public access eligibility", "current operating status", "source reuse terms"],
+      "notes": "Kept as a separate point candidate; the sources report counts, not point-level identities."
+    },
+    {
+      "researchId": "eeq-agencia-cumbaya-point-2",
+      "coordinateProvenance": {"locationType": null, "sourceUrl": null, "sourceType": null, "checkedAt": null, "description": null, "precisionLevel": "unknown", "validationStatus": "pending", "reportedCoordinates": null},
+      "name": "EEQ Agencia Cumbayá — punto candidato 2",
+      "operator": "Empresa Eléctrica Quito (EEQ)",
+      "address": null,
+      "latitude": null,
+      "longitude": null,
+      "establishmentType": null,
+      "accessType": "unknown",
+      "connectors": [],
+      "powerKw": null,
+      "infrastructureVerificationStatus": "pending",
+      "infrastructureVerificationAt": null,
+      "evidenceLevel": "B",
+      "sources": [
+        {"url": "https://www.eeq.com.ec/documents/d/empresa-electrica-quito/informe-rdc-eeq-2023-signed-signed-signed#page=17", "type": "utility_official_report", "description": "The 2023 report records two units at Agencia Cumbayá; the later 2025 report records one, so the second point is not confirmed in the newer report.", "checkedAt": "2026-12-03"},
+        {"url": "https://www.eeq.com.ec/documents/d/empresa-electrica-quito/30032026_informe_de_rendicion_de_cuentas_2025_vf_signed-signed-signed#page=26", "type": "utility_official_report", "description": "The 2025 report provides a conflicting later count of one unit at Agencia Cumbayá.", "checkedAt": "2026-12-03"}
+      ],
+      "pendingVerification": ["whether a second physical charger still exists", "exact point identity and coordinates", "connectors and power", "public access eligibility", "current operating status", "source reuse terms"],
+      "notes": "Preserved as requested; do not merge with point 1, but do not assume the second unit remains installed."
+    },
+    {
+      "researchId": "eeq-edificio-las-casas",
+      "coordinateProvenance": {"locationType": null, "sourceUrl": null, "sourceType": null, "checkedAt": null, "description": null, "precisionLevel": "unknown", "validationStatus": "pending", "reportedCoordinates": null},
+      "name": "EEQ Edificio Las Casas",
+      "operator": "Empresa Eléctrica Quito (EEQ)",
+      "address": null,
+      "latitude": null,
+      "longitude": null,
+      "establishmentType": null,
+      "accessType": "unknown",
+      "connectors": [],
+      "powerKw": null,
+      "infrastructureVerificationStatus": "confirmed",
+      "infrastructureVerificationAt": "2025-12-31",
+      "evidenceLevel": "A",
+      "sources": [
+        {"url": "https://www.eeq.com.ec/documents/d/empresa-electrica-quito/30032026_informe_de_rendicion_de_cuentas_2025_vf_signed-signed-signed#page=26", "type": "utility_official_report", "description": "Reports one charging unit at the EEQ Las Casas building as of 2025-12-31.", "checkedAt": "2026-12-03"},
+        {"url": "https://www.eeq.com.ec/documents/d/empresa-electrica-quito/informe-rdc-eeq-2023-signed-signed-signed#page=17", "type": "utility_official_report", "description": "Also lists the Las Casas building among EEQ charging locations in 2023.", "checkedAt": "2026-12-03"}
+      ],
+      "pendingVerification": ["exact charger coordinates", "connector type and power", "public access eligibility", "current operating status", "source reuse terms"],
+      "notes": "Official existence evidence does not demonstrate public access or operational availability."
+    },
+    {
+      "researchId": "eeq-centro-operaciones-el-dorado-point-1",
+      "coordinateProvenance": {"locationType": null, "sourceUrl": null, "sourceType": null, "checkedAt": null, "description": null, "precisionLevel": "unknown", "validationStatus": "pending", "reportedCoordinates": null},
+      "name": "EEQ Centro de Operaciones El Dorado — punto candidato 1",
+      "operator": "Empresa Eléctrica Quito (EEQ)",
+      "address": null,
+      "latitude": null,
+      "longitude": null,
+      "establishmentType": null,
+      "accessType": "unknown",
+      "connectors": [],
+      "powerKw": null,
+      "infrastructureVerificationStatus": "confirmed",
+      "infrastructureVerificationAt": "2025-12-31",
+      "evidenceLevel": "A",
+      "sources": [
+        {"url": "https://www.eeq.com.ec/documents/d/empresa-electrica-quito/30032026_informe_de_rendicion_de_cuentas_2025_vf_signed-signed-signed#page=26", "type": "utility_official_report", "description": "Reports two units at Centro Operativo El Dorado as of 2025-12-31; this record represents one of the two requested separate candidates.", "checkedAt": "2026-12-03"},
+        {"url": "https://www.eeq.com.ec/documents/d/empresa-electrica-quito/informe-rdc-eeq-2023-signed-signed-signed#page=17", "type": "utility_official_report", "description": "The 2023 report also records two units at the El Dorado operation center.", "checkedAt": "2026-12-03"}
+      ],
+      "pendingVerification": ["individual physical point identity and coordinates", "connectors and power", "public access eligibility", "current operating status", "source reuse terms"],
+      "notes": "The reports verify a count at the site, not the coordinates or distinct physical identity of this particular unit."
+    },
+    {
+      "researchId": "eeq-centro-operaciones-el-dorado-point-2",
+      "coordinateProvenance": {"locationType": null, "sourceUrl": null, "sourceType": null, "checkedAt": null, "description": null, "precisionLevel": "unknown", "validationStatus": "pending", "reportedCoordinates": null},
+      "name": "EEQ Centro de Operaciones El Dorado — punto candidato 2",
+      "operator": "Empresa Eléctrica Quito (EEQ)",
+      "address": null,
+      "latitude": null,
+      "longitude": null,
+      "establishmentType": null,
+      "accessType": "unknown",
+      "connectors": [],
+      "powerKw": null,
+      "infrastructureVerificationStatus": "confirmed",
+      "infrastructureVerificationAt": "2025-12-31",
+      "evidenceLevel": "A",
+      "sources": [
+        {"url": "https://www.eeq.com.ec/documents/d/empresa-electrica-quito/30032026_informe_de_rendicion_de_cuentas_2025_vf_signed-signed-signed#page=26", "type": "utility_official_report", "description": "Reports two units at Centro Operativo El Dorado as of 2025-12-31; this record represents the second of the two requested separate candidates.", "checkedAt": "2026-12-03"},
+        {"url": "https://www.eeq.com.ec/documents/d/empresa-electrica-quito/informe-rdc-eeq-2023-signed-signed-signed#page=17", "type": "utility_official_report", "description": "The 2023 report also records two units at the El Dorado operation center.", "checkedAt": "2026-12-03"}
+      ],
+      "pendingVerification": ["individual physical point identity and coordinates", "connectors and power", "public access eligibility", "current operating status", "source reuse terms"],
+      "notes": "Kept separate from point 1 as required; the reports do not identify each unit individually."
+    },
+    {
+      "researchId": "eeq-centro-operativo-norte-calderon",
+      "coordinateProvenance": {"locationType": null, "sourceUrl": null, "sourceType": null, "checkedAt": null, "description": null, "precisionLevel": "unknown", "validationStatus": "pending", "reportedCoordinates": null},
+      "name": "EEQ Centro Operativo Norte, Calderón",
+      "operator": "Empresa Eléctrica Quito (EEQ)",
+      "address": null,
+      "latitude": null,
+      "longitude": null,
+      "establishmentType": null,
+      "accessType": "unknown",
+      "connectors": [],
+      "powerKw": null,
+      "infrastructureVerificationStatus": "pending",
+      "infrastructureVerificationAt": null,
+      "evidenceLevel": "C",
+      "sources": [
+        {"url": "https://www.eeq.com.ec/documents/d/empresa-electrica-quito/30032026_informe_de_rendicion_de_cuentas_2025_vf_signed-signed-signed#page=26", "type": "utility_official_report", "description": "The 2025 report names Centro Operativo Calderón, not 'Centro Operativo Norte'; it may be related but does not verify this exact candidate name or a separate point.", "checkedAt": "2026-12-03"}
+      ],
+      "pendingVerification": ["EEQ confirmation that Centro Operativo Norte is a distinct site", "relationship to Agencia Calderón and Centro Operativo Calderón", "exact charger coordinates", "connectors and power", "public access eligibility", "current operating status", "source reuse terms"],
+      "notes": "Kept as a separate candidate and not merged with Agencia Calderón; source naming does not establish that they are distinct or identical."
+    }
+  ],
+  "possibleDuplicatesOrIdentityConflicts": [
+    {"researchIds": ["eeq-agencia-cumbaya-point-1", "eeq-agencia-cumbaya-point-2"], "reason": "2023 EEQ report says two units at Agencia Cumbayá, while the 2025 report says one; both candidates remain separate pending verification."},
+    {"researchIds": ["eeq-agencia-cumbaya-point-1", "eeq-agencia-cumbaya-point-2", "urbapark-eeq-cumbaya"], "reason": "Electromaps gives UrbaPark EEQ an address diagonal to the Cumbayá reservoir, but the EEQ reports do not give site addresses or point coordinates; it is not possible to confirm or rule out a duplicate."},
+    {"researchIds": ["eeq-centro-operaciones-el-dorado-point-1", "eeq-centro-operaciones-el-dorado-point-2"], "reason": "EEQ reports a site count of two but do not identify the individual physical points; separate provisional records are retained."},
+    {"researchIds": ["eeq-agencia-calderon", "eeq-centro-operativo-norte-calderon"], "reason": "The 2023 report uses Agencia Calderón; the 2025 report uses Centro Operativo Calderón. The candidate's 'Norte' designation is not verified, so identity remains unresolved."},
+    {"researchIds": ["maresa-quicentro-sur", "quicentro-shopping"], "reason": "Both names refer to Quicentro shopping properties, but no evidence reviewed proves that the Maresa Center point and the mall's own listing are the same charger."},
+    {"researchIds": ["electrolinera-la-ronda"], "reason": "Secondary sources separately use KIA La Ronda and Parqueadero La Ronda; the exact site identity and possible overlapping listings need confirmation."},
+    {"researchIds": ["energycar-megamaxi-unspecified"], "reason": "The candidate name does not match either the secondary Megamaxi 6 de Diciembre or Energycar Supermaxi San Bartolo entry; no merge or alias is asserted."}
+  ],
+  "globalPendingVerification": [
+    "Licensing, terms of reuse, and permission for every source before production import.",
+    "Exact charger coordinates for all records; none have been inferred from establishment addresses.",
+    "Public access confirmation for every specific charger; all candidates currently use accessType unknown.",
+    "Current operating status from a trustworthy, recent, site-level source; no candidate has a live availability assertion.",
+    "Primary verification of secondary connector, power, and opening-hour claims, including Conectz's connector-level listing and the Maresa Cumbayá, Mall El Jardín, and UrbaPark claims.",
+    "Reconcile EEQ site names/counts across 2023 and 2025 reports, especially Cumbayá and Calderón."
+  ]
+}
