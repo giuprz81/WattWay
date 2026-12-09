@@ -1,10 +1,16 @@
 import '../domain/route_provider.dart';
 import '../domain/route_request.dart';
 
+typedef UnexpectedRouteErrorReporter = void Function(
+  Object error,
+  StackTrace stackTrace,
+);
+
 class PlanRoutesUseCase {
-  const PlanRoutesUseCase(this._routeProvider);
+  const PlanRoutesUseCase(this._routeProvider, {this.onUnexpectedError});
 
   final RouteProvider _routeProvider;
+  final UnexpectedRouteErrorReporter? onUnexpectedError;
 
   Future<List<RouteOption>> call(RouteRequest request) async {
     final invalidEndpoint = request.invalidEndpoint;
@@ -20,7 +26,8 @@ class PlanRoutesUseCase {
       routes = await _routeProvider.findRoutes(request);
     } on RouteFailureException {
       rethrow;
-    } catch (_) {
+    } catch (error, stackTrace) {
+      onUnexpectedError?.call(error, stackTrace);
       throw const RouteFailureException(RouteFailure.internalError);
     }
 

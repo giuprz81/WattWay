@@ -70,8 +70,12 @@ void main() {
   });
 
   test('maps unexpected provider exceptions to an internal failure', () async {
+    final diagnostics = <(Object, StackTrace)>[];
     final useCase = PlanRoutesUseCase(
       _FakeRouteProvider([], error: StateError('test')),
+      onUnexpectedError: (error, stackTrace) {
+        diagnostics.add((error, stackTrace));
+      },
     );
 
     await expectLater(
@@ -84,6 +88,34 @@ void main() {
         ),
       ),
     );
+    expect(diagnostics, hasLength(1));
+    expect(diagnostics.single.$1, isA<StateError>());
+    expect(diagnostics.single.$2.toString(), isNotEmpty);
+  });
+
+  test('does not report or remap known provider failures', () async {
+    var reported = false;
+    final useCase = PlanRoutesUseCase(
+      _FakeRouteProvider(
+        [],
+        error: const RouteFailureException(
+          RouteFailure.routeServiceUnavailable,
+        ),
+      ),
+      onUnexpectedError: (_, _) => reported = true,
+    );
+
+    await expectLater(
+      useCase(_request),
+      throwsA(
+        isA<RouteFailureException>().having(
+          (error) => error.failure,
+          'failure',
+          RouteFailure.routeServiceUnavailable,
+        ),
+      ),
+    );
+    expect(reported, isFalse);
   });
 }
 

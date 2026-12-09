@@ -10,6 +10,8 @@ export 'src/application/submit_community_report.dart'
         SubmitCommunityReport,
         SubmitCommunityReportCommand;
 export 'src/config/backend_config.dart' show BackendConfig;
+export 'src/diagnostics/backend_diagnostic_logger.dart'
+    show BackendDiagnosticLogger;
 export 'src/domain/route_provider.dart'
     show RouteFailure, RouteFailureException, RouteProvider;
 export 'src/domain/route_request.dart'

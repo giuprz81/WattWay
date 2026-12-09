@@ -219,6 +219,90 @@ void main() {
     );
 
     test(
+      'logs unexpected provider failures safely and returns INTERNAL_ERROR',
+      () async {
+        const apiKey = 'configured-google-test-key';
+        const bearerCredential = 'private-test-bearer';
+        final diagnosticLines = <String>[];
+        final client = MockClient((_) async {
+          throw StateError(
+            'mock transport failure; GOOGLE_ROUTES_API_KEY=$apiKey; '
+            'x-goog-api-key: $apiKey; Authorization: Bearer $bearerCredential',
+          );
+        });
+        final app = createApp(
+          config: const BackendConfig(googleRoutesApiKey: apiKey),
+          googleRoutesClient: client,
+          diagnosticWriter: diagnosticLines.add,
+        );
+
+        final response = await app(_postRequest());
+        final responseText = await response.readAsString();
+        final body = jsonDecode(responseText) as Map<String, dynamic>;
+
+        expect(response.statusCode, 500);
+        expect(body['error']['code'], 'INTERNAL_ERROR');
+        expect(responseText, isNot(contains('mock transport failure')));
+        expect(responseText, isNot(contains(apiKey)));
+        expect(responseText, isNot(contains(bearerCredential)));
+        expect(diagnosticLines, hasLength(1));
+        expect(diagnosticLines.single, contains('PlanRoutesUseCase.call'));
+        expect(diagnosticLines.single, contains('StateError'));
+        expect(diagnosticLines.single, contains('mock transport failure'));
+        expect(diagnosticLines.single, contains('[REDACTED]'));
+        expect(diagnosticLines.single, contains('#0'));
+        expect(diagnosticLines.single, isNot(contains(apiKey)));
+        expect(diagnosticLines.single, isNot(contains(bearerCredential)));
+        client.close();
+      },
+    );
+
+    test(
+      'records only upstream status when it maps to INTERNAL_ERROR',
+      () async {
+        const apiKey = 'configured-google-test-key';
+        final diagnosticLines = <String>[];
+        final client = MockClient(
+          (_) async => http.Response(
+            '{"error":{"message":"private upstream response detail"}}',
+            400,
+          ),
+        );
+        final app = createApp(
+          config: const BackendConfig(googleRoutesApiKey: apiKey),
+          googleRoutesClient: client,
+          diagnosticWriter: diagnosticLines.add,
+        );
+
+        final response = await app(_postRequest());
+        final responseText = await response.readAsString();
+        final body = jsonDecode(responseText) as Map<String, dynamic>;
+
+        expect(response.statusCode, 500);
+        expect(body['error']['code'], 'INTERNAL_ERROR');
+        expect(
+          responseText,
+          isNot(contains('private upstream response detail')),
+        );
+        expect(responseText, isNot(contains(apiKey)));
+        expect(diagnosticLines, hasLength(1));
+        expect(diagnosticLines.single, contains('HTTP 400'));
+        expect(diagnosticLines.single, contains('internalError'));
+        expect(
+          diagnosticLines.single,
+          contains('Response body and request details omitted'),
+        );
+        expect(
+          diagnosticLines.single,
+          isNot(contains('private upstream response detail')),
+        );
+        expect(diagnosticLines.single, isNot(contains(apiKey)));
+        expect(diagnosticLines.single, isNot(contains('Quito')));
+        client.close();
+      },
+    );
+
+    test(
       'returns an empty public routes list when Google returns none',
       () async {
         final client = MockClient(

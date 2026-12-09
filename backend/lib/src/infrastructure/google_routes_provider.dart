@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../config/backend_config.dart';
+import '../diagnostics/backend_diagnostic_logger.dart';
 import '../domain/route_provider.dart';
 import '../domain/route_request.dart';
 import 'google_routes_response_mapper.dart';
@@ -15,6 +16,7 @@ class GoogleRoutesProvider implements RouteProvider {
     this.requestTimeout = const Duration(seconds: 15),
     Uri? endpoint,
     this.responseMapper = const GoogleRoutesResponseMapper(),
+    this.diagnosticLogger,
   }) : _apiKey = apiKey?.trim(),
        _client = client ?? _defaultClient(apiKey),
        endpoint = endpoint ?? _computeRoutesEndpoint;
@@ -29,6 +31,7 @@ class GoogleRoutesProvider implements RouteProvider {
   final Duration requestTimeout;
   final Uri endpoint;
   final GoogleRoutesResponseMapper responseMapper;
+  final BackendDiagnosticLogger? diagnosticLogger;
 
   @override
   Future<List<RouteOption>> findRoutes(RouteRequest request) async {
@@ -74,7 +77,14 @@ class GoogleRoutesProvider implements RouteProvider {
     }
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
-      throw RouteFailureException(_failureForHttpStatus(response.statusCode));
+      final failure = _failureForHttpStatus(response.statusCode);
+      if (failure == RouteFailure.internalError) {
+        diagnosticLogger?.logUpstreamHttpFailure(
+          statusCode: response.statusCode,
+          mappedFailure: failure.name,
+        );
+      }
+      throw RouteFailureException(failure);
     }
 
     try {

@@ -224,6 +224,82 @@ void main() {
       expect(body, isNot(contains('secret detail')));
     });
 
+    test(
+      'keeps INTERNAL_ERROR when the diagnostic writer itself throws',
+      () async {
+        final app = createApp(
+          config: const BackendConfig(),
+          routeProvider: _FakeRouteProvider(
+            [],
+            error: StateError('unexpected provider failure'),
+          ),
+          diagnosticWriter: (_) => throw StateError('diagnostic sink failure'),
+        );
+
+        final response = await app(
+          _post({
+            'origin': {'query': 'Quito'},
+            'destination': {'query': 'Cuenca'},
+          }),
+        );
+        final responseText = await response.readAsString();
+        final body = jsonDecode(responseText) as Map<String, dynamic>;
+
+        expect(response.statusCode, 500);
+        expect(body['error']['code'], 'INTERNAL_ERROR');
+        expect(responseText, isNot(contains('diagnostic sink failure')));
+        expect(responseText, isNot(contains('unexpected provider failure')));
+      },
+    );
+
+    test(
+      'logs unexpected handler failures but keeps the HTTP error generic',
+      () async {
+        const apiKey = 'configured-test-key';
+        const bearerCredential = 'test-bearer-credential';
+        final diagnosticLines = <String>[];
+        final logger = BackendDiagnosticLogger(
+          sensitiveValues: const [apiKey, bearerCredential],
+          writeLine: diagnosticLines.add,
+        );
+        final handler = createRoutesHandler(
+          planRoutes: PlanRoutesUseCase(_FakeRouteProvider([])),
+          requestIdFactory: () => throw StateError(
+            'handler correlation failure GOOGLE_ROUTES_API_KEY=$apiKey '
+            'Authorization: Bearer $bearerCredential',
+          ),
+          onUnexpectedError: (error, stackTrace) => logger.logUnexpected(
+            context: 'RoutesHandler',
+            error: error,
+            stackTrace: stackTrace,
+          ),
+        );
+
+        final response = await handler(
+          _post({
+            'origin': {'query': 'Quito'},
+            'destination': {'query': 'Cuenca'},
+          }),
+        );
+        final responseText = await response.readAsString();
+        final body = jsonDecode(responseText) as Map<String, dynamic>;
+
+        expect(response.statusCode, 500);
+        expect(body['requestId'], 'req_unavailable');
+        expect(body['error']['code'], 'INTERNAL_ERROR');
+        expect(responseText, isNot(contains('handler correlation failure')));
+        expect(responseText, isNot(contains(apiKey)));
+        expect(responseText, isNot(contains(bearerCredential)));
+        expect(diagnosticLines, hasLength(1));
+        expect(diagnosticLines.single, contains('StateError'));
+        expect(diagnosticLines.single, contains('handler correlation failure'));
+        expect(diagnosticLines.single, contains('[REDACTED]'));
+        expect(diagnosticLines.single, contains('#0'));
+        expect(diagnosticLines.single, isNot(contains(apiKey)));
+        expect(diagnosticLines.single, isNot(contains(bearerCredential)));
+      },
+    );
+
     test('rejects the wrong method and path', () async {
       final handler = _handler(_FakeRouteProvider([]));
       final wrongMethod = await handler(

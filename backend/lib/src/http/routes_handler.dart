@@ -16,10 +16,20 @@ const maxRouteRequestBodyBytes = 16 * 1024;
 Handler createRoutesHandler({
   required PlanRoutesUseCase planRoutes,
   String Function()? requestIdFactory,
+  UnexpectedRouteErrorReporter? onUnexpectedError,
 }) {
   final newRequestId = requestIdFactory ?? _createRequestId;
   return (request) async {
-    final requestId = newRequestId();
+    var requestId = 'req_unavailable';
+    try {
+      requestId = newRequestId();
+    } catch (error, stackTrace) {
+      onUnexpectedError?.call(error, stackTrace);
+      return _errorResponse(
+        requestId,
+        const RouteFailureException(RouteFailure.internalError),
+      );
+    }
     if (!_isRoutesPath(request)) {
       return _errorResponse(
         requestId,
@@ -80,7 +90,8 @@ Handler createRoutesHandler({
         requestId,
         const RouteFailureException(RouteFailure.requestInvalid),
       );
-    } catch (_) {
+    } catch (error, stackTrace) {
+      onUnexpectedError?.call(error, stackTrace);
       return _errorResponse(
         requestId,
         const RouteFailureException(RouteFailure.internalError),

@@ -4,6 +4,7 @@ import 'package:shelf/shelf.dart';
 import 'application/plan_routes.dart';
 import 'config/backend_config.dart';
 import 'domain/route_provider.dart';
+import 'diagnostics/backend_diagnostic_logger.dart';
 import 'http/routes_handler.dart';
 import 'infrastructure/google_routes_provider.dart';
 
@@ -13,17 +14,45 @@ Handler createApp({
   required BackendConfig config,
   RouteProvider? routeProvider,
   http.Client? googleRoutesClient,
+  void Function(String message)? diagnosticWriter,
 }) {
+  final diagnostics = BackendDiagnosticLogger(
+    sensitiveValues: [
+      if (config.googleRoutesApiKey != null) config.googleRoutesApiKey!,
+    ],
+    writeLine: diagnosticWriter,
+  );
+  void reportPlanRoutesError(Object error, StackTrace stackTrace) {
+    diagnostics.logUnexpected(
+      context: 'PlanRoutesUseCase.call',
+      error: error,
+      stackTrace: stackTrace,
+    );
+  }
+
   final useCase = PlanRoutesUseCase(
     routeProvider ??
         GoogleRoutesProvider(
           apiKey: config.googleRoutesApiKey,
           client: googleRoutesClient,
+          diagnosticLogger: diagnostics,
         ),
+    onUnexpectedError: reportPlanRoutesError,
   );
   final routesHandler = Pipeline()
       .addMiddleware(corsMiddleware(config.allowedWebOrigins))
-      .addHandler(createRoutesHandler(planRoutes: useCase));
+      .addHandler(
+        createRoutesHandler(
+          planRoutes: useCase,
+          onUnexpectedError: (error, stackTrace) {
+            diagnostics.logUnexpected(
+              context: 'RoutesHandler',
+              error: error,
+              stackTrace: stackTrace,
+            );
+          },
+        ),
+      );
 
   return (request) async {
     if (request.url.pathSegments.join('/') == healthPath.substring(1)) {
